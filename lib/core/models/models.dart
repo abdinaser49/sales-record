@@ -32,7 +32,7 @@ class Product {
       sellingPrice: (map['selling_price'] as num).toDouble(),
       stockQuantity: map['stock_quantity'],
       userId: map['user_id'],
-      createdAt: DateTime.parse(map['created_at']),
+      createdAt: DateTime.parse(map['created_at']).toLocal(),
       imageUrl: map['image_url'],
       unit: map['unit'] ?? 'Pcs',
     );
@@ -97,7 +97,7 @@ class Sale {
       customerPhone: map['customer_phone'],
       paymentMethod: map['payment_method'],
       paymentStatus: map['payment_status'],
-      createdAt: DateTime.parse(map['created_at']),
+      createdAt: DateTime.parse(map['created_at']).toLocal(),
     );
   }
 
@@ -139,7 +139,7 @@ class Expense {
       title: map['title'],
       amount: (map['amount'] as num).toDouble(),
       userId: map['user_id'],
-      createdAt: DateTime.parse(map['created_at']),
+      createdAt: DateTime.parse(map['created_at']).toLocal(),
     );
   }
 
