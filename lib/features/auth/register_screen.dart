@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/main_navigation.dart';
 import 'providers/auth_provider.dart';
 import 'otp_verification_screen.dart';
 
@@ -55,7 +56,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Account created successfully! Welcome.')),
           );
-          Navigator.pop(context); // Ku laabo login-ka si uu toos ugu gudbo dashboard-ka
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+            (route) => false,
+          );
         } else {
           // Haddii confirm email ay shidan tahay, u dir bogga OTP
           Navigator.push(
