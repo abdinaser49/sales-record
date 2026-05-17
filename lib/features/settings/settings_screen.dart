@@ -41,6 +41,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   _buildGroup([
                     _buildTile(
+                      context,
                       icon: LucideIcons.languages,
                       iconColor: AppColors.primaryStart,
                       title: 'Language',
@@ -48,6 +49,7 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => _showLanguageDialog(context, ref),
                     ),
                     _buildTile(
+                      context,
                       icon: LucideIcons.globe,
                       iconColor: AppColors.info,
                       title: 'Currency',
@@ -75,6 +77,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   _buildGroup([
                     _buildTile(
+                      context,
                       icon: LucideIcons.download,
                       iconColor: AppColors.success,
                       title: 'Export Data (PDF)',
@@ -90,6 +93,7 @@ class SettingsScreen extends ConsumerWidget {
                       },
                     ),
                     _buildTile(
+                      context,
                       icon: LucideIcons.trash2,
                       iconColor: AppColors.error,
                       title: 'Clear All Data',
@@ -103,6 +107,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   _buildGroup([
                     _buildTile(
+                      context,
                       icon: LucideIcons.logOut,
                       iconColor: AppColors.error,
                       title: AppLocalizations.of(context).translate('logout'),
@@ -194,7 +199,8 @@ class SettingsScreen extends ConsumerWidget {
     ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.08);
   }
 
-  Widget _buildTile({
+  Widget _buildTile(
+    BuildContext context, {
     required IconData icon,
     required Color iconColor,
     required String title,

@@ -56,7 +56,7 @@ class DashboardScreen extends ConsumerWidget {
                       _buildRecentTransactionsHeader(context),
                       const SizedBox(height: 16),
                       salesAsync.when(
-                        data: (sales) => _buildRecentTransactionsList(sales.take(5).toList(), ref),
+                        data: (sales) => _buildRecentTransactionsList(context, sales.take(5).toList(), ref),
                         loading: () => const Center(child: CircularProgressIndicator()),
                         error: (err, stack) => Text('Error: $err'),
                       ),
@@ -352,7 +352,7 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecentTransactionsList(List<Sale> sales, WidgetRef ref) {
+  Widget _buildRecentTransactionsList(BuildContext context, List<Sale> sales, WidgetRef ref) {
     if (sales.isEmpty) {
       return const GlassCard(
         padding: EdgeInsets.all(40),
@@ -377,6 +377,7 @@ class DashboardScreen extends ConsumerWidget {
         ) ?? sale.productName ?? 'Product';
 
         return _buildTransactionItem(
+          context,
           productName, 
           '\$${sale.totalPrice.toStringAsFixed(2)}', 
           LucideIcons.shoppingCart, 
@@ -387,7 +388,7 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTransactionItem(String title, String amount, IconData icon, Color color, int index) {
+  Widget _buildTransactionItem(BuildContext context, String title, String amount, IconData icon, Color color, int index) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       child: GlassCard(

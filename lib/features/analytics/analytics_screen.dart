@@ -20,7 +20,7 @@ class AnalyticsScreen extends ConsumerWidget {
             _buildHeader(),
             Expanded(
               child: salesAsync.when(
-                data: (sales) => sales.isEmpty ? _buildEmptyState() : _buildContent(sales),
+                data: (sales) => sales.isEmpty ? _buildEmptyState() : _buildContent(context, sales),
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (err, _) => Center(child: Text('Error: $err')),
               ),
@@ -60,7 +60,7 @@ class AnalyticsScreen extends ConsumerWidget {
     ).animate().fadeIn().slideY(begin: -0.1);
   }
 
-  Widget _buildContent(List<dynamic> sales) {
+  Widget _buildContent(BuildContext context, List<dynamic> sales) {
     double totalRevenue = 0;
     double totalProfit = 0;
     final Map<String, int> productSales = {};
