@@ -1,52 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/sales/sales_screen.dart';
 import '../../features/analytics/analytics_screen.dart';
 import '../../features/inventory/inventory_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/users/users_screen.dart';
+import '../../features/auth/providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 
-class MainNavigationScreen extends StatefulWidget {
+class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
 
   @override
-  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+  ConsumerState<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen>
+class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen>
     with TickerProviderStateMixin {
   int _selectedIndex = 0;
 
-  final List<Widget> _screens = const [
-    DashboardScreen(),
-    SalesScreen(),
-    AnalyticsScreen(),
-    InventoryScreen(),
-    SettingsScreen(),
-  ];
-
-  final List<_NavItem> _navItems = const [
-    _NavItem(icon: LucideIcons.home, label: 'Home'),
-    _NavItem(icon: LucideIcons.shoppingCart, label: 'Sales'),
-    _NavItem(icon: LucideIcons.barChart3, label: 'Analytics'),
-    _NavItem(icon: LucideIcons.package, label: 'Stock'),
-    _NavItem(icon: LucideIcons.settings2, label: 'Settings'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final isAdmin = ref.watch(authProvider).isAdmin;
+
+    final List<Widget> screens = [
+      const DashboardScreen(),
+      if (isAdmin) const UsersScreen(),
+      const SalesScreen(),
+      const AnalyticsScreen(),
+      const InventoryScreen(),
+      const SettingsScreen(),
+    ];
+
+    final List<_NavItem> navItems = [
+      const _NavItem(icon: LucideIcons.home, label: 'Home'),
+      if (isAdmin) const _NavItem(icon: LucideIcons.users, label: 'Users'),
+      const _NavItem(icon: LucideIcons.shoppingCart, label: 'Sales'),
+      const _NavItem(icon: LucideIcons.barChart3, label: 'Analytics'),
+      const _NavItem(icon: LucideIcons.package, label: 'Stock'),
+      const _NavItem(icon: LucideIcons.settings2, label: 'Settings'),
+    ];
+
+    if (_selectedIndex >= screens.length) {
+      _selectedIndex = 0;
+    }
+
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: screens,
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: _buildBottomNav(navItems),
     );
   }
 
-  Widget _buildBottomNav() {
+  Widget _buildBottomNav(List<_NavItem> navItems) {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -64,8 +75,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(_navItems.length, (i) {
-              final item = _navItems[i];
+            children: List.generate(navItems.length, (i) {
+              final item = navItems[i];
               final isSelected = i == _selectedIndex;
               return _buildNavItem(item, i, isSelected);
             }),

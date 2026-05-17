@@ -31,7 +31,7 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  static const String adminEmail = "wllbaari7@gmail.com";
+  static const String adminEmail = "admin@salesrecord.com";
 
   AuthNotifier() : super(AuthState()) {
     _init();
