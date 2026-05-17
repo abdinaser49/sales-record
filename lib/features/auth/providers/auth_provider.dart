@@ -14,9 +14,15 @@ class AuthState {
 
   AuthState({this.user, this.isLoading = false, this.isAdmin = false, this.error});
 
-  AuthState copyWith({User? user, bool? isLoading, bool? isAdmin, String? error}) {
+  AuthState copyWith({
+    User? user,
+    bool clearUser = false,
+    bool? isLoading,
+    bool? isAdmin,
+    String? error,
+  }) {
     return AuthState(
-      user: user ?? this.user,
+      user: clearUser ? null : (user ?? this.user),
       isLoading: isLoading ?? this.isLoading,
       isAdmin: isAdmin ?? this.isAdmin,
       error: error ?? this.error,
@@ -44,6 +50,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final user = data.session?.user;
       state = state.copyWith(
         user: user,
+        clearUser: user == null,
         isAdmin: user?.email == adminEmail,
       );
     });

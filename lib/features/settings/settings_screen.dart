@@ -262,6 +262,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           title: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           trailing: Switch(value: value, onChanged: onChanged, activeTrackColor: AppColors.primaryStart),
+          onTap: () => onChanged(!value),
         ),
         if (!isLast)
           Divider(height: 1, indent: 60, endIndent: 16, color: Colors.grey.withValues(alpha: 0.1)),
@@ -272,99 +273,219 @@ class SettingsScreen extends ConsumerWidget {
   void _showLanguageDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Select Language', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('English'),
-              trailing: ref.watch(languageProvider).languageCode == 'en'
-                  ? const Icon(Icons.check_circle, color: AppColors.primaryStart)
-                  : null,
-              onTap: () { ref.read(languageProvider.notifier).setLanguage('en'); Navigator.pop(context); },
-            ),
-            ListTile(
-              title: const Text('Soomaali (Somali)'),
-              trailing: ref.watch(languageProvider).languageCode == 'so'
-                  ? const Icon(Icons.check_circle, color: AppColors.primaryStart)
-                  : null,
-              onTap: () { ref.read(languageProvider.notifier).setLanguage('so'); Navigator.pop(context); },
-            ),
-          ],
-        ),
-      ),
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryStart.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(LucideIcons.languages, color: AppColors.primaryStart, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Text(
+                'Select Language',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                title: Text('English', style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                trailing: ref.watch(languageProvider).languageCode == 'en'
+                    ? const Icon(Icons.check_circle, color: AppColors.primaryStart)
+                    : null,
+                onTap: () {
+                  ref.read(languageProvider.notifier).setLanguage('en');
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                title: Text('Soomaali (Somali)', style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                trailing: ref.watch(languageProvider).languageCode == 'so'
+                    ? const Icon(Icons.check_circle, color: AppColors.primaryStart)
+                    : null,
+                onTap: () {
+                  ref.read(languageProvider.notifier).setLanguage('so');
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   void _showCurrencyDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Select Currency', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('USD (\$)'),
-              trailing: ref.watch(currencyProvider) == 'USD' ? const Icon(Icons.check_circle, color: AppColors.primaryStart) : null,
-              onTap: () { ref.read(currencyProvider.notifier).setCurrency('USD'); Navigator.pop(context); },
-            ),
-            ListTile(
-              title: const Text('Somali Shilling (SOS)'),
-              trailing: ref.watch(currencyProvider) == 'SOS' ? const Icon(Icons.check_circle, color: AppColors.primaryStart) : null,
-              onTap: () { ref.read(currencyProvider.notifier).setCurrency('SOS'); Navigator.pop(context); },
-            ),
-            ListTile(
-              title: const Text('Euro (€)'),
-              trailing: ref.watch(currencyProvider) == 'EUR' ? const Icon(Icons.check_circle, color: AppColors.primaryStart) : null,
-              onTap: () { ref.read(currencyProvider.notifier).setCurrency('EUR'); Navigator.pop(context); },
-            ),
-          ],
-        ),
-      ),
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.info.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(LucideIcons.globe, color: AppColors.info, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Text(
+                'Select Currency',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                title: Text('USD (\$)', style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                trailing: ref.watch(currencyProvider) == 'USD' ? const Icon(Icons.check_circle, color: AppColors.primaryStart) : null,
+                onTap: () { ref.read(currencyProvider.notifier).setCurrency('USD'); Navigator.pop(context); },
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                title: Text('Somali Shilling (SOS)', style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                trailing: ref.watch(currencyProvider) == 'SOS' ? const Icon(Icons.check_circle, color: AppColors.primaryStart) : null,
+                onTap: () { ref.read(currencyProvider.notifier).setCurrency('SOS'); Navigator.pop(context); },
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                title: Text('Euro (€)', style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                trailing: ref.watch(currencyProvider) == 'EUR' ? const Icon(Icons.check_circle, color: AppColors.primaryStart) : null,
+                onTap: () { ref.read(currencyProvider.notifier).setCurrency('EUR'); Navigator.pop(context); },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   void _showClearDataDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear All Data?', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('This will permanently delete all your sales, products, and expenses.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              try {
-                final user = ref.read(authProvider).user;
-                if (user == null) return;
-                final client = SupabaseConfig.client;
-                await Future.wait([
-                  client.from('sales').delete().eq('user_id', user.id),
-                  client.from('products').delete().eq('user_id', user.id),
-                  client.from('expenses').delete().eq('user_id', user.id),
-                ]);
-                ref.invalidate(salesStreamProvider);
-                ref.invalidate(productsStreamProvider);
-                ref.invalidate(expensesStreamProvider);
-                ref.invalidate(dashboardStatsProvider);
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('All data has been cleared.')));
-                }
-              } catch (e) {
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-              }
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: const Text('Clear All', style: TextStyle(color: Colors.white)),
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
           ),
-        ],
-      ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(LucideIcons.alertTriangle, color: AppColors.error, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Text(
+                'Clear All Data?',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            'This will permanently delete all your sales, products, and expenses. This action cannot be undone.',
+            style: TextStyle(color: isDark ? Colors.white70 : AppColors.textSecondary, fontSize: 14),
+          ),
+          actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: isDark ? Colors.white60 : AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () async {
+                try {
+                  final user = ref.read(authProvider).user;
+                  if (user == null) return;
+                  final client = SupabaseConfig.client;
+                  await Future.wait([
+                    client.from('sales').delete().eq('user_id', user.id),
+                    client.from('products').delete().eq('user_id', user.id),
+                    client.from('expenses').delete().eq('user_id', user.id),
+                  ]);
+                  ref.invalidate(salesStreamProvider);
+                  ref.invalidate(productsStreamProvider);
+                  ref.invalidate(expensesStreamProvider);
+                  ref.invalidate(dashboardStatsProvider);
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('All data has been cleared.')));
+                  }
+                } catch (e) {
+                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shadowColor: Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('Clear All', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            ),
+          ],
+        );
+      },
     );
   }
 }
