@@ -607,125 +607,188 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     showDialog(
       context: context,
       builder: (_) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('Edit Transaction Info', style: TextStyle(fontWeight: FontWeight.w900)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+        builder: (context, setState) {
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          return AlertDialog(
+            backgroundColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+              side: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
+            ),
+            title: Row(
               children: [
-                const SizedBox(height: 8),
-                _buildDialogTextField(nameController, 'Customer Name', LucideIcons.user),
-                const SizedBox(height: 16),
-                _buildDialogTextField(phoneController, 'Phone Number', LucideIcons.phone, keyboardType: TextInputType.phone),
-                
-                if (remainingDebt > 0.01) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: Colors.orange.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Remaining Debt:', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-                        Text('\$${remainingDebt.toStringAsFixed(2)}', style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.w900, fontSize: 16)),
-                      ],
-                    ),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryStart.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SizedBox(height: 16),
-                  _buildDialogTextField(paymentController, 'Pay Now (Amount)', LucideIcons.dollarSign, keyboardType: TextInputType.number),
-                ],
-
-                const SizedBox(height: 16),
-                InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: 'Payment Method',
-                    prefixIcon: const Icon(LucideIcons.creditCard, size: 20),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isDense: true,
-                      value: selectedMethod,
-                      items: methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-                      onChanged: (val) {
-                        if (val != null) setState(() => selectedMethod = val);
-                      },
-                    ),
+                  child: const Icon(LucideIcons.edit3, color: AppColors.primaryStart, size: 20),
+                ),
+                const SizedBox(width: 14),
+                Text(
+                  'Edit Transaction Info',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 20,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
                   ),
                 ),
               ],
             ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary))),
-            ElevatedButton(
-              onPressed: () async {
-                try {
-                  double addedPayment = double.tryParse(paymentController.text) ?? 0.0;
-                  double newTotalPaid = currentTotalPaid + addedPayment;
+            content: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 12),
+                  _buildDialogTextField(nameController, 'Customer Name', LucideIcons.user),
+                  const SizedBox(height: 16),
+                  _buildDialogTextField(phoneController, 'Phone Number', LucideIcons.phone, keyboardType: TextInputType.phone),
                   
-                  for (final item in items) {
-                    double itemPaid = 0;
-                    if (newTotalPaid >= item.totalPrice) {
-                      itemPaid = item.totalPrice;
-                      newTotalPaid -= item.totalPrice;
-                    } else {
-                      itemPaid = newTotalPaid;
-                      newTotalPaid = 0;
-                    }
+                  if (remainingDebt > 0.01) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.orange.withValues(alpha: 0.2)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Remaining Debt:',
+                            style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                          Text(
+                            '\$${remainingDebt.toStringAsFixed(2)}',
+                            style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.w900, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDialogTextField(paymentController, 'Pay Now (Amount)', LucideIcons.dollarSign, keyboardType: TextInputType.number),
+                  ],
 
-                    String newPaymentStatus = 'Partial';
-                    if (itemPaid >= item.totalPrice - 0.01) {
-                      newPaymentStatus = 'Paid';
-                    } else if (itemPaid <= 0.01) {
-                      newPaymentStatus = 'Debt';
-                    }
-
-                    final updates = {
-                      'customer_name': nameController.text.trim(),
-                      'customer_phone': phoneController.text.trim(),
-                      'paid_amount': itemPaid,
-                      'payment_method': selectedMethod,
-                      'payment_status': newPaymentStatus,
-                    };
-                    await SaleService().updateSale(item.id, updates);
-                  }
-                  
-                  ref.invalidate(salesStreamProvider);
-                  
-                  if (context.mounted) Navigator.pop(context);
-                } catch (e) {
-                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryStart,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    value: selectedMethod,
+                    dropdownColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
+                    icon: Icon(LucideIcons.chevronDown, size: 18, color: isDark ? Colors.white.withValues(alpha: 0.5) : AppColors.textSecondary),
+                    decoration: InputDecoration(
+                      labelText: 'Payment Method',
+                      labelStyle: TextStyle(color: isDark ? Colors.white60 : AppColors.textSecondary, fontSize: 13),
+                      prefixIcon: Icon(LucideIcons.creditCard, size: 20, color: isDark ? Colors.white.withValues(alpha: 0.5) : AppColors.textSecondary),
+                      filled: true,
+                      fillColor: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade200)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    ),
+                    style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontSize: 15),
+                    items: methods.map((m) => DropdownMenuItem(value: m, child: Text(m, style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary)))).toList(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => selectedMethod = val);
+                    },
+                  ),
+                ],
               ),
-              child: const Text('Update'),
             ),
-          ],
-        ),
+            actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: isDark ? Colors.white60 : AppColors.textSecondary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () async {
+                  try {
+                    double addedPayment = double.tryParse(paymentController.text) ?? 0.0;
+                    double newTotalPaid = currentTotalPaid + addedPayment;
+                    
+                    for (final item in items) {
+                      double itemPaid = 0;
+                      if (newTotalPaid >= item.totalPrice) {
+                        itemPaid = item.totalPrice;
+                        newTotalPaid -= item.totalPrice;
+                      } else {
+                        itemPaid = newTotalPaid;
+                        newTotalPaid = 0;
+                      }
+
+                      String newPaymentStatus = 'Partial';
+                      if (itemPaid >= item.totalPrice - 0.01) {
+                        newPaymentStatus = 'Paid';
+                      } else if (itemPaid <= 0.01) {
+                        newPaymentStatus = 'Debt';
+                      }
+
+                      final updates = {
+                        'customer_name': nameController.text.trim(),
+                        'customer_phone': phoneController.text.trim(),
+                        'paid_amount': itemPaid,
+                        'payment_method': selectedMethod,
+                        'payment_status': newPaymentStatus,
+                      };
+                      await SaleService().updateSale(item.id, updates);
+                    }
+                    
+                    ref.invalidate(salesStreamProvider);
+                    
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (e) {
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryStart,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: const Text(
+                  'Update',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                ),
+              ),
+            ],
+          );
+        }
       ),
     );
   }
 
   Widget _buildDialogTextField(TextEditingController controller, String label, IconData icon, {TextInputType? keyboardType}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
+      style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontSize: 15),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, size: 20),
+        labelStyle: TextStyle(color: isDark ? Colors.white60 : AppColors.textSecondary, fontSize: 13),
+        prefixIcon: Icon(icon, size: 20, color: isDark ? Colors.white.withValues(alpha: 0.5) : AppColors.textSecondary),
         filled: true,
-        fillColor: Colors.grey.shade50,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
+        fillColor: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade200)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
     );
   }
@@ -733,19 +796,72 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   Future<void> _confirmDeleteGroup(List<Sale> items) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Delete Transaction?', style: TextStyle(fontWeight: FontWeight.w900)),
-        content: Text('This will permanently remove this transaction containing ${items.length} items. This action cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary))),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: const Text('Delete All'),
+      builder: (_) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
           ),
-        ],
-      ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.red.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(LucideIcons.alertTriangle, color: Colors.red, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Text(
+                'Delete Transaction?',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            'This will permanently remove this transaction containing ${items.length} items. This action cannot be undone.',
+            style: TextStyle(color: isDark ? Colors.white70 : AppColors.textSecondary, fontSize: 14),
+          ),
+          actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: isDark ? Colors.white60 : AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shadowColor: Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text(
+                'Delete All',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+              ),
+            ),
+          ],
+        );
+      },
     );
     
     if (confirm == true) {
