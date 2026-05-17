@@ -56,12 +56,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
     });
   }
 
-  Future<void> signUp(String email, String password) async {
+  Future<void> signUp(String email, String password, {Map<String, dynamic>? data}) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await SupabaseConfig.client.auth.signUp(
         email: email,
         password: password,
+        data: data,
       );
       if (response.user != null) {
         state = state.copyWith(

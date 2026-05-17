@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/main_navigation.dart';
 import 'providers/auth_provider.dart';
-import 'otp_verification_screen.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -18,43 +18,104 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
+  final _businessNameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _notesController = TextEditingController();
+
+  String _businessType = 'Retail';
+  String _status = 'Active';
+  DateTime _dateRegistered = DateTime.now();
   bool _obscurePassword = true;
+
+  final List<String> _businessTypes = ['Retail', 'Wholesale', 'Services', 'E-commerce', 'Other'];
+  final List<String> _statuses = ['Active', 'Pending', 'Inactive'];
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _businessNameController.dispose();
+    _phoneController.dispose();
+    _locationController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleRegister() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
+    final firstName = _firstNameController.text.trim();
+    final lastName = _lastNameController.text.trim();
+    final businessName = _businessNameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final location = _locationController.text.trim();
+    final notes = _notesController.text.trim();
 
-    if (email.isEmpty || password.isEmpty) {
+    if (email.isEmpty || password.isEmpty || firstName.isEmpty || lastName.isEmpty || businessName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
+        const SnackBar(
+          content: Text('Please fill in all required fields (First Name, Last Name, Business Name, Email, Password)'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
 
     if (password != confirmPassword) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Passwords do not match')),
+        const SnackBar(
+          content: Text('Passwords do not match'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
 
-    await ref.read(authProvider.notifier).signUp(email, password);
+    final metadata = {
+      'username': '$firstName $lastName',
+      'first_name': firstName,
+      'last_name': lastName,
+      'business_name': businessName,
+      'phone': '+252 $phone',
+      'location': location,
+      'business_type': _businessType,
+      'date_registered': _dateRegistered.toIso8601String(),
+      'status': _status,
+      'notes': notes,
+    };
+
+    await ref.read(authProvider.notifier).signUp(email, password, data: metadata);
     
     final authState = ref.read(authProvider);
     if (authState.error != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(authState.error!)),
+          SnackBar(
+            content: Text(authState.error!),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     } else {
       if (mounted) {
-        // Hubi haddii isticmaaluhu uu si toos ah u galay (Confirm email haddii ay off tahay)
         final session = ref.read(authProvider).user;
         if (session != null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Account created successfully! Welcome.')),
+            const SnackBar(
+              content: Text('Account created successfully! Welcome.'),
+              backgroundColor: AppColors.success,
+              behavior: SnackBarBehavior.floating,
+            ),
           );
           Navigator.pushAndRemoveUntil(
             context,
@@ -62,147 +123,790 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             (route) => false,
           );
         } else {
-          // Haddii confirm email ay shidan tahay, u dir bogga OTP
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => OtpVerificationScreen(email: email),
+          // If email confirmation is enabled, redirect to login or show confirmation
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Verification required. Please check your email.'),
+              backgroundColor: AppColors.primaryStart,
+              behavior: SnackBarBehavior.floating,
             ),
           );
+          Navigator.pop(context);
         }
       }
+    }
+  }
+
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _dateRegistered,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.dark(
+              primary: const Color(0xFF2563EB),
+              onPrimary: Colors.white,
+              surface: Colors.grey.shade900,
+              onSurface: Colors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != _dateRegistered) {
+      setState(() {
+        _dateRegistered = picked;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    final size = MediaQuery.of(context).size;
+    final isDesktop = size.width > 900;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(LucideIcons.arrowLeft, color: Theme.of(context).textTheme.bodyLarge?.color),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF8FAFC),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: Text(
-                  'Create Account',
-                  style: Theme.of(context).textTheme.displayLarge,
-                  textAlign: TextAlign.center,
-                ),
-              ).animate().fadeIn().slideY(begin: 0.2),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: Text(
-                  'Start managing your business effectively',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.1),
-              const SizedBox(height: 40),
-
-              _buildTextField(
-                label: 'Email',
-                hint: 'Enter your email',
-                controller: _emailController,
-                icon: LucideIcons.mail,
-              ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1),
-              const SizedBox(height: 20),
-              _buildTextField(
-                label: 'Password',
-                hint: 'Enter your password',
-                controller: _passwordController,
-                icon: LucideIcons.lock,
-                isPassword: true,
-                obscureText: _obscurePassword,
-                onTogglePassword: () {
-                  setState(() => _obscurePassword = !_obscurePassword);
-                },
-              ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.1),
-              const SizedBox(height: 20),
-              _buildTextField(
-                label: 'Confirm Password',
-                hint: 'Re-enter your password',
-                controller: _confirmPasswordController,
-                icon: LucideIcons.shieldCheck,
-                isPassword: true,
-                obscureText: _obscurePassword,
-              ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.1),
-
-              const SizedBox(height: 40),
-
-              ElevatedButton(
-                onPressed: authState.isLoading ? null : _handleRegister,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+        child: Row(
+          children: [
+            // Left Panel (Branding) - Hidden on mobile, visible on desktop/wide screens
+            if (isDesktop)
+              Expanded(
+                flex: 4,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFF0F172A),
+                        Color(0xFF1E293B),
+                      ],
+                    ),
                   ),
-                ),
-                child: Ink(
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Container(
-                    height: 56,
-                    alignment: Alignment.center,
-                    child: authState.isLoading 
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                  child: Stack(
+                    children: [
+                      // Grid pattern background
+                      Positioned.fill(
+                        child: Opacity(
+                          opacity: 0.03,
+                          child: Image.asset(
+                            'assets/logo.png', // Fallback pattern
+                            repeat: ImageRepeat.repeat,
                           ),
                         ),
+                      ),
+                      
+                      Padding(
+                        padding: const EdgeInsets.all(48.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Logo block
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.05),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                                  ),
+                                  child: Image.asset(
+                                    'assets/logo.png',
+                                    width: 72,
+                                    height: 72,
+                                  ),
+                                ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
+                                const SizedBox(height: 24),
+                                const Text(
+                                  'Sales Record',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Container(
+                                  width: 40,
+                                  height: 3,
+                                  color: const Color(0xFF2563EB),
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Manage your sales records easily and efficiently',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.6),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // Bottom glowing chart decoration
+                            Expanded(
+                              child: Center(
+                                child: Container(
+                                  width: double.infinity,
+                                  constraints: const BoxConstraints(maxHeight: 280),
+                                  margin: const EdgeInsets.only(top: 40),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    color: Colors.white.withValues(alpha: 0.02),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                                  ),
+                                  child: Stack(
+                                    children: [
+                                      // Glowing core
+                                      Positioned(
+                                        bottom: 20,
+                                        right: 20,
+                                        child: Container(
+                                          width: 140,
+                                          height: 140,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: const Color(0xFF2563EB).withValues(alpha: 0.15),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: const Color(0xFF2563EB).withValues(alpha: 0.2),
+                                                blurRadius: 60,
+                                                spreadRadius: 20,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      // Minimalist chart simulation
+                                      Padding(
+                                        padding: const EdgeInsets.all(32.0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          children: List.generate(5, (index) {
+                                            final heights = [100.0, 140.0, 110.0, 180.0, 150.0];
+                                            return Container(
+                                              width: 32,
+                                              height: heights[index],
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: index == 3
+                                                      ? [const Color(0xFF3B82F6), const Color(0xFF1D4ED8)]
+                                                      : [Colors.white10, Colors.white.withValues(alpha: 0.02)],
+                                                ),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                            );
+                                          }),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Lock label
+                            Row(
+                              children: [
+                                Icon(LucideIcons.lock, size: 16, color: Colors.white.withValues(alpha: 0.4)),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Secure end-to-end data encryption',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.4),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ).animate().fadeIn(delay: 500.ms).scale(),
+              ),
 
-              const SizedBox(height: 24),
-              
-              Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text("Already have an account?"),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Login'),
+            // Right Panel (Form) - Full screen on mobile
+            Expanded(
+              flex: 6,
+              child: Container(
+                color: isDark ? const Color(0xFF0A0F1D) : Colors.white,
+                child: CustomScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  slivers: [
+                    // Back arrow/Header on Mobile
+                    SliverAppBar(
+                      backgroundColor: Colors.transparent,
+                      elevation: 0,
+                      leading: IconButton(
+                        icon: Icon(LucideIcons.arrowLeft, color: isDark ? Colors.white : Colors.black87),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      floating: true,
+                    ),
+
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isDesktop ? 60.0 : 20.0,
+                          vertical: 10.0,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Title block matching mockup
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEFF6FF),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: const Icon(
+                                    LucideIcons.userPlus,
+                                    color: Color(0xFF2563EB),
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Register New Record',
+                                        style: TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w900,
+                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Add a new customer or business',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ).animate().fadeIn().slideY(begin: 0.1),
+
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 24.0),
+                              child: Divider(color: Colors.black12),
+                            ),
+
+                            // Fields grid/form
+                            _buildInputGroup(
+                              label: 'First Name',
+                              controller: _firstNameController,
+                              hint: 'Enter first name',
+                              icon: LucideIcons.user,
+                            ),
+                            _buildInputGroup(
+                              label: 'Last Name',
+                              controller: _lastNameController,
+                              hint: 'Enter last name',
+                              icon: LucideIcons.user,
+                            ),
+                            _buildInputGroup(
+                              label: 'Business Name',
+                              controller: _businessNameController,
+                              hint: 'Enter business name',
+                              icon: LucideIcons.briefcase,
+                            ),
+
+                            // Phone input with Somalia flag mockup
+                            _buildPhoneInputGroup(
+                              label: 'Phone Number',
+                              controller: _phoneController,
+                            ),
+
+                            _buildInputGroup(
+                              label: 'Email Address',
+                              controller: _emailController,
+                              hint: 'Enter email address',
+                              icon: LucideIcons.mail,
+                              keyboardType: TextInputType.emailAddress,
+                            ),
+                            _buildInputGroup(
+                              label: 'Location / Address',
+                              controller: _locationController,
+                              hint: 'Enter location or address',
+                              icon: LucideIcons.mapPin,
+                            ),
+
+                            // Business Type selector
+                            _buildDropdownGroup(
+                              label: 'Business Type',
+                              value: _businessType,
+                              items: _businessTypes,
+                              icon: LucideIcons.tag,
+                              onChanged: (val) {
+                                if (val != null) setState(() => _businessType = val);
+                              },
+                            ),
+
+                            // Double grid rows for Date and Status
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 20),
+                              child: Row(
+                                children: [
+                                  // Date Registered
+                                  Expanded(
+                                    child: _buildDatePickerField(
+                                      label: 'Date Registered',
+                                      value: DateFormat('dd MMM yyyy').format(_dateRegistered),
+                                      icon: LucideIcons.calendar,
+                                      onTap: () => _selectDate(context),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  // Status
+                                  Expanded(
+                                    child: _buildStatusField(),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            _buildInputGroup(
+                              label: 'Notes / Info',
+                              controller: _notesController,
+                              hint: 'Additional information...',
+                              icon: LucideIcons.fileText,
+                              maxLines: 4,
+                            ),
+
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12.0),
+                              child: Divider(color: Colors.black12),
+                            ),
+
+                            // Password fields for Supabase Auth integration
+                            _buildInputGroup(
+                              label: 'Choose Password (Required)',
+                              controller: _passwordController,
+                              hint: 'Minimum 6 characters',
+                              icon: LucideIcons.lock,
+                              isPassword: true,
+                              obscureText: _obscurePassword,
+                              onTogglePassword: () {
+                                setState(() => _obscurePassword = !_obscurePassword);
+                              },
+                            ),
+                            _buildInputGroup(
+                              label: 'Confirm Password (Required)',
+                              controller: _confirmPasswordController,
+                              hint: 'Re-enter your password',
+                              icon: LucideIcons.shieldAlert,
+                              isPassword: true,
+                              obscureText: _obscurePassword,
+                            ),
+
+                            const SizedBox(height: 36),
+
+                            // Action buttons
+                            Row(
+                              children: [
+                                // Cancel Button
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => Navigator.pop(context),
+                                    icon: const Icon(LucideIcons.x, size: 20, color: Color(0xFF64748B)),
+                                    label: const Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF0F172A),
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(double.infinity, 56),
+                                      side: const BorderSide(color: Colors.black12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                // Save Record Button
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: authState.isLoading ? null : _handleRegister,
+                                    icon: authState.isLoading 
+                                      ? const SizedBox(
+                                          width: 18, 
+                                          height: 18, 
+                                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)
+                                        )
+                                      : const Icon(LucideIcons.save, size: 20, color: Colors.white),
+                                    label: const Text(
+                                      'Save Record',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      minimumSize: const Size(double.infinity, 56),
+                                      backgroundColor: const Color(0xFF2563EB),
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.1),
+
+                            const SizedBox(height: 48),
+
+                            // Secure footer
+                            Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(LucideIcons.lock, size: 14, color: isDark ? Colors.white38 : const Color(0xFF64748B)),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Your data is safe and secure with us',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: isDark ? Colors.white38 : const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 40),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
-              ).animate().fadeIn(delay: 600.ms),
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTextField({
+  // Modern input field generator matching mockup design
+  Widget _buildInputGroup({
     required String label,
-    required String hint,
     required TextEditingController controller,
+    required String hint,
     required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+    int maxLines = 1,
     bool isPassword = false,
     bool obscureText = false,
     VoidCallback? onTogglePassword,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? Colors.white70 : const Color(0xFF334155),
+                ),
+              ),
+              if (label.contains('Required') || label.contains('First Name') || label.contains('Last Name') || label.contains('Business Name'))
+                const Text(' *', style: TextStyle(color: Colors.red, fontSize: 14)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Circular icon container on the left
+              Container(
+                width: 48,
+                height: 48,
+                margin: const EdgeInsets.only(top: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: const Color(0xFF2563EB), size: 20),
+              ),
+              const SizedBox(width: 12),
+              // Beautiful text field
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF131B2E) : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                  ),
+                  child: TextField(
+                    controller: controller,
+                    keyboardType: keyboardType,
+                    maxLines: maxLines,
+                    obscureText: obscureText,
+                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+                    decoration: InputDecoration(
+                      hintText: hint,
+                      hintStyle: TextStyle(color: isDark ? Colors.white30 : const Color(0xFF94A3B8), fontSize: 14),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      border: InputBorder.none,
+                      suffixIcon: isPassword
+                          ? IconButton(
+                              icon: Icon(
+                                obscureText ? LucideIcons.eye : LucideIcons.eyeOff,
+                                color: const Color(0xFF94A3B8),
+                                size: 18,
+                              ),
+                              onPressed: onTogglePassword,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Custom phone number group with Somalia flag (+252) matching mockup
+  Widget _buildPhoneInputGroup({
+    required String label,
+    required TextEditingController controller,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: isDark ? Colors.white70 : const Color(0xFF334155),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              // Icon container
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(LucideIcons.phone, color: Color(0xFF2563EB), size: 20),
+              ),
+              const SizedBox(width: 12),
+              // Combined flag selection & phone input
+              Expanded(
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF131B2E) : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    children: [
+                      // Flags / Country Code selection mockup (+252 Somalia)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            // Custom Somalia Flag drawing (Blue background, white star)
+                            Container(
+                              width: 24,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4189DD), // Somalia Blue
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                LucideIcons.star,
+                                color: Colors.white,
+                                size: 8,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              LucideIcons.chevronDown,
+                              size: 14,
+                              color: isDark ? Colors.white38 : const Color(0xFF64748B),
+                            ),
+                          ],
+                        ),
+                      ),
+                      
+                      // Splitter
+                      Container(
+                        width: 1,
+                        height: 24,
+                        color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                      ),
+                      const SizedBox(width: 12),
+                      
+                      // Prefix
+                      const Text(
+                        '+252 ',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+
+                      // Input
+                      Expanded(
+                        child: TextField(
+                          controller: controller,
+                          keyboardType: TextInputType.phone,
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+                          decoration: InputDecoration(
+                            hintText: '61 1234567',
+                            hintStyle: TextStyle(color: isDark ? Colors.white30 : const Color(0xFF94A3B8), fontSize: 14),
+                            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Modern Dropdown selection field
+  Widget _buildDropdownGroup({
+    required String label,
+    required String value,
+    required List<String> items,
+    required IconData icon,
+    required ValueChanged<String?> onChanged,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: isDark ? Colors.white70 : const Color(0xFF334155),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: const Color(0xFF2563EB), size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF131B2E) : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: value,
+                      isExpanded: true,
+                      dropdownColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: isDark ? Colors.white : Colors.black87,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      items: items.map((e) {
+                        return DropdownMenuItem(
+                          value: e,
+                          child: Text(e),
+                        );
+                      }).toList(),
+                      onChanged: onChanged,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Modern Date picker field
+  Widget _buildDatePickerField({
+    required String label,
+    required String value,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -210,28 +914,125 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           label,
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+            color: isDark ? Colors.white70 : const Color(0xFF334155),
           ),
         ),
         const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          obscureText: obscureText,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Icon(icon, size: 20, color: AppColors.textSecondary),
-            suffixIcon: isPassword
-                ? IconButton(
-                    icon: Icon(
-                      obscureText ? LucideIcons.eye : LucideIcons.eyeOff,
-                      size: 20,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPressed: onTogglePassword,
-                  )
-                : null,
+        Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: const Color(0xFF2563EB), size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: GestureDetector(
+                onTap: onTap,
+                child: Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF131B2E) : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        value,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white : Colors.black87,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Icon(
+                        LucideIcons.calendar,
+                        size: 16,
+                        color: isDark ? Colors.white30 : const Color(0xFF94A3B8),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Modern Status field with shield icon and colors matching mockup
+  Widget _buildStatusField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    Color statusColor = const Color(0xFF16A34A); // Default green
+    if (_status == 'Pending') statusColor = const Color(0xFFD97706); // Orange
+    if (_status == 'Inactive') statusColor = const Color(0xFFDC2626); // Red
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Status',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: isDark ? Colors.white70 : const Color(0xFF334155),
           ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(LucideIcons.shield, color: statusColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF131B2E) : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _status,
+                    isExpanded: true,
+                    dropdownColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: statusColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    items: _statuses.map((e) {
+                      return DropdownMenuItem(
+                        value: e,
+                        child: Text(e),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _status = val);
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
