@@ -676,7 +676,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
 
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
-                    value: selectedMethod,
+                    initialValue: selectedMethod,
                     dropdownColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
                     icon: Icon(LucideIcons.chevronDown, size: 18, color: isDark ? Colors.white.withValues(alpha: 0.5) : AppColors.textSecondary),
                     decoration: InputDecoration(
@@ -687,7 +687,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                       fillColor: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade200)),
                       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
+                      focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16)), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                     ),
                     style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontSize: 15),
@@ -787,7 +787,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
         fillColor: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade200)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
+        focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16)), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
     );
