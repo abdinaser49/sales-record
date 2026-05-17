@@ -52,10 +52,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> signUp(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      await SupabaseConfig.client.auth.signUp(
+      final response = await SupabaseConfig.client.auth.signUp(
         email: email,
         password: password,
       );
+      if (response.user != null) {
+        state = state.copyWith(
+          user: response.user,
+          isAdmin: response.user?.email == adminEmail,
+        );
+      }
       state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());

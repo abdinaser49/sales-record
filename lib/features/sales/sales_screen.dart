@@ -35,7 +35,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     final salesAsync = ref.watch(salesStreamProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(70),
@@ -104,7 +104,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.8),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.8),
           elevation: 0,
           centerTitle: false,
           title: _isSearching
@@ -119,21 +119,21 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                   ),
                   onChanged: (val) => setState(() => _searchQuery = val),
                 )
-              : const Text(
+              : Text(
                   'Sales History',
-                  style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -0.5),
+                  style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -0.5),
                 ),
           actions: [
             Container(
               margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade200),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 4, offset: const Offset(0, 2))],
               ),
               child: IconButton(
-                icon: Icon(_isSearching ? LucideIcons.x : LucideIcons.search, color: AppColors.textPrimary, size: 20),
+                icon: Icon(_isSearching ? LucideIcons.x : LucideIcons.search, color: Theme.of(context).textTheme.bodyLarge?.color, size: 20),
                 onPressed: () {
                   setState(() {
                     _isSearching = !_isSearching;
@@ -178,9 +178,9 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryStart : Colors.white,
+          color: isSelected ? AppColors.primaryStart : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: isSelected ? AppColors.primaryStart : Colors.grey.shade200),
+          border: Border.all(color: isSelected ? AppColors.primaryStart : (Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade200)),
           boxShadow: isSelected ? [BoxShadow(color: AppColors.primaryStart.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))] : [],
         ),
         child: Row(
@@ -241,10 +241,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: AppColors.softShadow,
-        border: Border.all(color: hasDebt ? Colors.orange.withValues(alpha: 0.3) : Colors.grey.shade100, width: hasDebt ? 1.5 : 1),
+        border: Border.all(color: hasDebt ? Colors.orange.withValues(alpha: 0.3) : (Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade100), width: hasDebt ? 1.5 : 1),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -284,7 +284,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                           firstItem.customerName ?? 'Direct Sale',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textPrimary),
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -334,7 +334,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                             ),
                           Text(
                             '\$${totalAmount.toStringAsFixed(2)}',
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: AppColors.textPrimary),
+                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Theme.of(context).textTheme.bodyLarge?.color),
                           ),
                           const SizedBox(width: 4),
                           _buildGroupActionsMenu(items),
@@ -412,22 +412,20 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     final firstItem = items.first;
     final totalAmount = items.fold(0.0, (sum, item) => sum + item.totalPrice);
     final totalProfit = items.fold(0.0, (sum, item) => sum + item.profit);
-    final totalPaid = items.fold(0.0, (sum, item) => sum + item.paidAmount);
-
-    showModalBottomSheet(
+    final totalPaid = items.fold(0.0, (sum, item) => sum + item.paidAmount);    showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         height: MediaQuery.of(context).size.height * 0.8,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(
           children: [
             const SizedBox(height: 12),
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? Colors.white24 : Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 24),
             Expanded(
               child: SingleChildScrollView(
@@ -452,14 +450,14 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.05) : AppColors.background,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
-                          const CircleAvatar(
-                            backgroundColor: Colors.white,
-                            child: Icon(LucideIcons.user, color: AppColors.primaryStart),
+                          CircleAvatar(
+                            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                            child: const Icon(LucideIcons.user, color: AppColors.primaryStart),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -475,7 +473,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
-
+ 
                     const Text('Items Purchased', style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1)),
                     const SizedBox(height: 16),
                     ...items.map((item) => Padding(
@@ -484,7 +482,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.05) : AppColors.background,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             child: const Icon(LucideIcons.package, size: 16, color: AppColors.textSecondary),
                           ),
                           const SizedBox(width: 12),
@@ -568,7 +569,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.05) : AppColors.background,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Icon(item.icon, size: 20, color: AppColors.textSecondary),
               ),
               const SizedBox(width: 16),
@@ -576,7 +580,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.label, style: TextStyle(color: Colors.grey.shade400, fontSize: 11, fontWeight: FontWeight.w500)),
-                  Text(item.value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: item.valueColor ?? AppColors.textPrimary)),
+                  Text(item.value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: item.valueColor ?? Theme.of(context).textTheme.bodyLarge?.color)),
                 ],
               ),
             ],

@@ -88,7 +88,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(70),
@@ -153,16 +153,16 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.8),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.8),
           elevation: 0,
           centerTitle: true,
           leading: IconButton(
-            icon: const Icon(LucideIcons.arrowLeft, color: AppColors.textPrimary),
+            icon: Icon(LucideIcons.arrowLeft, color: Theme.of(context).textTheme.bodyLarge?.color),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+          title: Text(
             'Business Expenses',
-            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: -0.5),
+            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: -0.5),
           ),
         ),
       ),
@@ -176,10 +176,10 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: AppColors.softShadow,
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade100),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -209,7 +209,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                           expense.title, 
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textPrimary),
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -244,9 +244,9 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
           right: 24,
           top: 32,
         ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -334,7 +334,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
             child: const Icon(LucideIcons.wallet, size: 64, color: Colors.orange),
           ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack).shake(hz: 2, rotation: 0.02),
           const SizedBox(height: 24),
-          const Text('No expenses found', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+          Text('No expenses found', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Theme.of(context).textTheme.bodyLarge?.color)),
           const SizedBox(height: 8),
           const Text('Your recorded expenses will appear here.\nTap the + button to add one.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
         ],

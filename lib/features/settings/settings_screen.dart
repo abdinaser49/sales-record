@@ -26,7 +26,7 @@ class SettingsScreen extends ConsumerWidget {
     final username = email.split('@')[0];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -217,7 +217,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           title: Text(
             title,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: isDestructive ? AppColors.error : AppColors.textPrimary),
+            style: TextStyle(
+              fontSize: 15, 
+              fontWeight: FontWeight.w600, 
+              color: isDestructive ? AppColors.error : Theme.of(context).textTheme.bodyLarge?.color,
+            ),
           ),
           subtitle: subtitle != null
               ? Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))

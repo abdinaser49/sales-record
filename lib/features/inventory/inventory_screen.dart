@@ -25,9 +25,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final productsAsync = ref.watch(productsStreamProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         title: _isSearching 
           ? TextField(
@@ -38,16 +38,16 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 border: InputBorder.none,
                 hintStyle: TextStyle(color: AppColors.textSecondary),
               ),
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
               onChanged: (val) => setState(() => _searchQuery = val),
             )
-          : const Text(
+          : Text(
               'Inventory',
-              style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold),
             ),
         actions: [
           IconButton(
-            icon: Icon(_isSearching ? LucideIcons.x : LucideIcons.search, color: AppColors.textPrimary, size: 20),
+            icon: Icon(_isSearching ? LucideIcons.x : LucideIcons.search, color: Theme.of(context).textTheme.bodyLarge?.color, size: 20),
             onPressed: () {
               setState(() {
                 _isSearching = !_isSearching;
@@ -117,9 +117,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey.shade100),
+          border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade100),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -135,7 +135,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               width: 70,
               height: 70,
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: ClipRRect(
@@ -168,10 +168,10 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 children: [
                   Text(
                     product.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -255,8 +255,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F5F9),
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF1F5F9),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -266,12 +266,12 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             ),
           ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'No products in Inventory yet',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF64748B),
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.grey : const Color(0xFF64748B),
             ),
           ),
         ],

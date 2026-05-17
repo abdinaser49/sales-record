@@ -49,12 +49,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } else {
       if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => OtpVerificationScreen(email: email),
-          ),
-        );
+        // Hubi haddii isticmaaluhu uu si toos ah u galay (Confirm email haddii ay off tahay)
+        final session = ref.read(authProvider).user;
+        if (session != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Account created successfully! Welcome.')),
+          );
+          Navigator.pop(context); // Ku laabo login-ka si uu toos ugu gudbo dashboard-ka
+        } else {
+          // Haddii confirm email ay shidan tahay, u dir bogga OTP
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(email: email),
+            ),
+          );
+        }
       }
     }
   }
@@ -68,7 +78,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: AppColors.textPrimary),
+          icon: Icon(LucideIcons.arrowLeft, color: Theme.of(context).textTheme.bodyLarge?.color),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -193,10 +203,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),

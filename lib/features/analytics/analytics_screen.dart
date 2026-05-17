@@ -13,7 +13,7 @@ class AnalyticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final salesAsync = ref.watch(salesStreamProvider);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -106,9 +106,9 @@ class AnalyticsScreen extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(child: _revenueItem('Gross', '\$${totalRevenue.toStringAsFixed(2)}', AppColors.primaryStart)),
-                Container(height: 40, width: 1, color: Colors.grey.withValues(alpha: 0.2)),
+                Container(height: 40, width: 1, color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.withValues(alpha: 0.2)),
                 Expanded(child: _revenueItem('Net', '\$${totalProfit.toStringAsFixed(2)}', AppColors.success)),
-                Container(height: 40, width: 1, color: Colors.grey.withValues(alpha: 0.2)),
+                Container(height: 40, width: 1, color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.withValues(alpha: 0.2)),
                 Expanded(child: _revenueItem('Orders', sales.length.toString(), AppColors.info)),
               ],
             ),

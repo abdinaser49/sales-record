@@ -135,9 +135,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                   // Title
                   Center(
-                    child: const Text(
+                    child: Text(
                       'Welcome Back!',
-                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -1),
+                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -1, color: Theme.of(context).textTheme.bodyLarge?.color),
                     ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
                   ),
                   const SizedBox(height: 8),
@@ -201,11 +201,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   OutlinedButton.icon(
                     onPressed: () {},
                     icon: const Icon(LucideIcons.chrome, size: 20),
-                    label: const Text('Continue with Google', style: TextStyle(fontWeight: FontWeight.w600)),
+                    label: Text('Continue with Google', style: TextStyle(fontWeight: FontWeight.w600, color: Theme.of(context).textTheme.bodyLarge?.color)),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 56),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                      side: BorderSide(color: Colors.grey.withValues(alpha: 0.25)),
+                      side: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.withValues(alpha: 0.25)),
                     ),
                   ).animate().fadeIn(delay: 750.ms),
                   const SizedBox(height: 36),
@@ -234,7 +234,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildLabel(String text) {
-    return Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary));
+    return Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : AppColors.textPrimary));
   }
 
   Widget _buildField({
@@ -244,15 +244,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     bool obscure = false,
     Widget? suffix,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
         borderRadius: BorderRadius.circular(18),
         boxShadow: AppColors.softShadow,
+        border: Border.all(color: isDark ? Colors.white10 : Colors.transparent),
       ),
       child: TextField(
         controller: controller,
         obscureText: obscure,
+        style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: AppColors.textPlaceholder, fontSize: 14),
@@ -260,7 +263,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           suffixIcon: suffix,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         ),
       ),

@@ -22,7 +22,7 @@ class DashboardScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).user;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // Background decorative elements
@@ -114,7 +114,7 @@ class DashboardScreen extends ConsumerWidget {
         ),
         Row(
           children: [
-            _buildIconButton(LucideIcons.bell, onPressed: () {
+            _buildIconButton(context, LucideIcons.bell, onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('No new notifications'),
@@ -123,7 +123,7 @@ class DashboardScreen extends ConsumerWidget {
               );
             }),
             const SizedBox(width: 12),
-            _buildIconButton(LucideIcons.logOut, onPressed: () {
+            _buildIconButton(context, LucideIcons.logOut, onPressed: () {
               showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
@@ -156,18 +156,18 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildIconButton(IconData icon, {VoidCallback? onPressed}) {
+  Widget _buildIconButton(BuildContext context, IconData icon, {VoidCallback? onPressed}) {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: AppColors.softShadow,
-          border: Border.all(color: Colors.white, width: 1.5),
+          border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.white, width: 1.5),
         ),
-        child: Icon(icon, size: 20, color: AppColors.textPrimary),
+        child: Icon(icon, size: 20, color: Theme.of(context).textTheme.bodyLarge?.color),
       ),
     );
   }
@@ -422,10 +422,10 @@ class DashboardScreen extends ConsumerWidget {
             ),
             Text(
               amount,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w900, 
                 fontSize: 17, 
-                color: AppColors.textPrimary,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
                 letterSpacing: -0.5
               ),
             ),

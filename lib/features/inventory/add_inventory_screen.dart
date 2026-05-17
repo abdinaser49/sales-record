@@ -235,7 +235,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
     final isEditing = widget.productToEdit != null;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -243,12 +243,12 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
           padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade200),
             ),
             child: IconButton(
-              icon: const Icon(LucideIcons.arrowLeft, color: AppColors.textPrimary, size: 20),
+              icon: Icon(LucideIcons.arrowLeft, color: Theme.of(context).textTheme.bodyLarge?.color, size: 20),
               onPressed: () => Navigator.pop(context),
             ),
           ),
@@ -257,7 +257,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
           isEditing 
             ? AppLocalizations.of(context).translate('edit_product') 
             : 'Add Product',
-          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         centerTitle: true,
         actions: [
@@ -265,9 +265,9 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
             padding: const EdgeInsets.only(right: 16.0, top: 8.0, bottom: 8.0),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade200),
               ),
               child: IconButton(
                 icon: const Icon(LucideIcons.scanLine, color: AppColors.primaryStart, size: 20),
@@ -434,8 +434,9 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.transparent),
         boxShadow: AppColors.softShadow,
       ),
       child: Column(
@@ -452,7 +453,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
                 child: Icon(icon, color: AppColors.primaryStart, size: 18),
               ),
               const SizedBox(width: 12),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textPrimary)),
+              Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Theme.of(context).textTheme.bodyLarge?.color)),
             ],
           ),
           const SizedBox(height: 20),
@@ -528,9 +529,9 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
                       child: const Icon(LucideIcons.packageOpen, color: AppColors.primaryStart, size: 32),
                     ).animate().scale(delay: 200.ms, curve: Curves.easeOutBack),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'No product image',
-                      style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+                      style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -544,7 +545,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
                       decoration: BoxDecoration(
                         border: Border.all(color: AppColors.primaryStart.withValues(alpha: 0.3)),
                         borderRadius: BorderRadius.circular(12),
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
@@ -584,18 +585,18 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
         hintText: hintText,
         hintStyle: const TextStyle(color: AppColors.textPlaceholder, fontSize: 14),
         prefixText: prefixText,
-        prefixStyle: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+        prefixStyle: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold, fontSize: 14),
         prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
         filled: true,
         fillColor: Colors.transparent,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -631,11 +632,11 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -650,7 +651,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
           value: item,
           child: Text(
             itemLabelBuilder != null ? itemLabelBuilder(item) : item,
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: 14),
           ),
         );
       }).toList(),
