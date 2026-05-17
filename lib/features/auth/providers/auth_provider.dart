@@ -132,6 +132,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  Future<void> updateUsername(String newUsername) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final response = await SupabaseConfig.client.auth.updateUser(
+        UserAttributes(data: {'username': newUsername}),
+      );
+      if (response.user != null) {
+        state = state.copyWith(user: response.user);
+      }
+      state = state.copyWith(isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
   Future<void> signOut() async {
     await SupabaseConfig.client.auth.signOut();
   }
