@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
-import 'features/auth/login_screen.dart';
 import 'core/supabase/supabase_config.dart';
-import 'features/auth/providers/auth_provider.dart';
-import 'core/widgets/main_navigation.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/language_provider.dart';
 import 'core/localization/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'features/auth/update_password_screen.dart';
+import 'features/auth/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +27,6 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(languageProvider);
 
@@ -53,9 +50,7 @@ class MyApp extends ConsumerWidget {
       routes: {
         '/update_password': (_) => const UpdatePasswordScreen(),
       },
-      home: authState.user != null 
-        ? const MainNavigationScreen() 
-        : const LoginScreen(),
+      home: const SplashScreen(),
     );
   }
 }
