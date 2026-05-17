@@ -99,7 +99,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
                 // Premium App Name
                 const Text(
-                  'PALERMA SALES',
+                  'SALES RECORD',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 20,

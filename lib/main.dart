@@ -31,7 +31,7 @@ class MyApp extends ConsumerWidget {
     final locale = ref.watch(languageProvider);
 
     return MaterialApp(
-      title: 'Palerma Sales',
+      title: 'Sales Record',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: AppTheme.lightTheme,

@@ -23,7 +23,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
-    final email = user?.email ?? 'wllpalerma49';
+    final email = user?.email ?? 'wllsalesrecord49';
     final username = user?.userMetadata?['username'] ?? email.split('@')[0];
 
     return Scaffold(
@@ -128,7 +128,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 36),
                   const Center(
                     child: Text(
-                      'Palerma Sales v1.0.0',
+                      'Sales Record v1.0.0',
                       style: TextStyle(color: AppColors.textPlaceholder, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                   ),
