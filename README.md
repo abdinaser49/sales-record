@@ -1,17 +1,47 @@
-# sales_record
+# Palerma Sales Record
 
-A new Flutter project.
+A premium business management and sales tracking application built with **Flutter** and **Supabase**.
 
-## Getting Started
+![Logo](assets/logo.png)
 
-This project is a starting point for a Flutter application.
+## 🚀 Key Features
+- **Real-time Synchronization:** Data stays in sync across all devices via Supabase.
+- **Advanced Analytics:** Visualize your revenue and profit with sleek charts.
+- **Inventory Management:** Full stock tracking with low-stock alerts and categories.
+- **Multilingual:** Native support for **English** and **Somali** languages.
+- **Secure Auth:** Email/Password authentication with robust error handling.
+- **Role-based Access:** Admin and User roles for data security.
 
-A few resources to get you started if this is your first Flutter project:
+## 🛠 Tech Stack
+- **Framework:** Flutter (3.11.0+)
+- **Backend:** Supabase (Auth, Postgres DB)
+- **State Management:** Riverpod
+- **Animations:** Flutter Animate
+- **Styling:** Custom Glassmorphism UI
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## 📦 Getting Started
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Prerequisites
+- Flutter SDK installed on your machine.
+- A Supabase project (URL and Anon Key).
+
+### Installation
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/sales_record.git
+   ```
+2. Navigate to the project directory:
+   ```bash
+   cd sales_record
+   ```
+3. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+4. Run the app:
+   ```bash
+   flutter run
+   ```
+
+## 📄 License
+This project is for academic defense purposes. All rights reserved.

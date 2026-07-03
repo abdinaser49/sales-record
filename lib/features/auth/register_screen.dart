@@ -5,7 +5,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/main_navigation.dart';
+import '../../core/widgets/country_picker.dart';
 import 'providers/auth_provider.dart';
+import 'otp_verification_screen.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -29,6 +31,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String _status = 'Active';
   DateTime _dateRegistered = DateTime.now();
   bool _obscurePassword = true;
+  CountryCode _selectedCountry = const CountryCode(
+    name: 'Somalia',
+    flag: '🇸🇴',
+    dialCode: '+252',
+  );
 
   final List<String> _businessTypes = ['Retail', 'Wholesale', 'Services', 'E-commerce', 'Other'];
   final List<String> _statuses = ['Active', 'Pending', 'Inactive'];
@@ -81,11 +88,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
 
     final metadata = {
-      'username': '$firstName $lastName',
+      'username': businessName,
       'first_name': firstName,
       'last_name': lastName,
       'business_name': businessName,
-      'phone': '+252 $phone',
+      'phone': '${_selectedCountry.dialCode} $phone',
       'location': location,
       'business_type': _businessType,
       'date_registered': _dateRegistered.toIso8601String(),
@@ -123,15 +130,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             (route) => false,
           );
         } else {
-          // If email confirmation is enabled, redirect to login or show confirmation
+          // If email confirmation is enabled, redirect to OTP verification screen
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Verification required. Please check your email.'),
+              content: Text('Verification code sent! Please check your email.'),
               backgroundColor: AppColors.primaryStart,
               behavior: SnackBarBehavior.floating,
             ),
           );
-          Navigator.pop(context);
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(email: email),
+            ),
+          );
         }
       }
     }
@@ -473,24 +485,37 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             // Double grid rows for Date and Status
                             Padding(
                               padding: const EdgeInsets.only(bottom: 20),
-                              child: Row(
-                                children: [
-                                  // Date Registered
-                                  Expanded(
-                                    child: _buildDatePickerField(
-                                      label: 'Date Registered',
-                                      value: DateFormat('dd MMM yyyy').format(_dateRegistered),
-                                      icon: LucideIcons.calendar,
-                                      onTap: () => _selectDate(context),
+                              child: isDesktop
+                                  ? Row(
+                                      children: [
+                                        // Date Registered
+                                        Expanded(
+                                          child: _buildDatePickerField(
+                                            label: 'Date Registered',
+                                            value: DateFormat('dd MMM yyyy').format(_dateRegistered),
+                                            icon: LucideIcons.calendar,
+                                            onTap: () => _selectDate(context),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        // Status
+                                        Expanded(
+                                          child: _buildStatusField(),
+                                        ),
+                                      ],
+                                    )
+                                  : Column(
+                                      children: [
+                                        _buildDatePickerField(
+                                          label: 'Date Registered',
+                                          value: DateFormat('dd MMM yyyy').format(_dateRegistered),
+                                          icon: LucideIcons.calendar,
+                                          onTap: () => _selectDate(context),
+                                        ),
+                                        const SizedBox(height: 20),
+                                        _buildStatusField(),
+                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  // Status
-                                  Expanded(
-                                    child: _buildStatusField(),
-                                  ),
-                                ],
-                              ),
                             ),
 
                             _buildInputGroup(
@@ -587,7 +612,42 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ],
                             ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.1),
 
-                            const SizedBox(height: 48),
+                            const SizedBox(height: 32),
+
+                            // Sign in link
+                            Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    "Already have an account? ",
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white70 : const Color(0xFF64748B),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: Size.zero,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text(
+                                      'Log In',
+                                      style: TextStyle(
+                                        color: Color(0xFF2563EB),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ).animate().fadeIn(delay: 150.ms),
+
+                            const SizedBox(height: 32),
 
                             // Secure footer
                             Center(
@@ -619,6 +679,48 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ],
         ),
       ),
+      // Error Banner at the bottom
+      floatingActionButton: authState.error != null
+          ? Container(
+              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF87171), // Salmon red
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(LucideIcons.alertCircle, color: Colors.white, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      authState.error!,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(LucideIcons.x, color: Colors.white, size: 16),
+                    onPressed: () {
+                      // Note: Standard state management would clear this in the provider,
+                      // but here we just hide it by context.
+                    },
+                  ),
+                ],
+              ),
+            ).animate().slideY(begin: 1, duration: 500.ms, curve: Curves.easeOutCirc)
+          : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
 
@@ -710,7 +812,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
-  // Custom phone number group with Somalia flag (+252) matching mockup
+  // Phone number field with full country picker (flag + dial code + search)
   Widget _buildPhoneInputGroup({
     required String label,
     required TextEditingController controller,
@@ -732,7 +834,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              // Icon container
+              // Phone icon
               Container(
                 width: 48,
                 height: 48,
@@ -743,75 +845,49 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 child: const Icon(LucideIcons.phone, color: Color(0xFF2563EB), size: 20),
               ),
               const SizedBox(width: 12),
-              // Combined flag selection & phone input
+              // Combined country picker + phone input
               Expanded(
                 child: Container(
                   height: 48,
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF131B2E) : Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                    border: Border.all(
+                      color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      // Flags / Country Code selection mockup (+252 Somalia)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(
-                          children: [
-                            // Custom Somalia Flag drawing (Blue background, white star)
-                            Container(
-                              width: 24,
-                              height: 16,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF4189DD), // Somalia Blue
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                LucideIcons.star,
-                                color: Colors.white,
-                                size: 8,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              LucideIcons.chevronDown,
-                              size: 14,
-                              color: isDark ? Colors.white38 : const Color(0xFF64748B),
-                            ),
-                          ],
-                        ),
+                      // Country picker button
+                      CountryPickerButton(
+                        selected: _selectedCountry,
+                        onChanged: (c) => setState(() => _selectedCountry = c),
                       ),
-                      
-                      // Splitter
+                      // Divider
                       Container(
                         width: 1,
                         height: 24,
                         color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
                       ),
-                      const SizedBox(width: 12),
-                      
-                      // Prefix
-                      const Text(
-                        '+252 ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF475569),
-                        ),
-                      ),
-
-                      // Input
+                      // Phone number input
                       Expanded(
                         child: TextField(
                           controller: controller,
                           keyboardType: TextInputType.phone,
-                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
                           decoration: InputDecoration(
-                            hintText: '61 1234567',
-                            hintStyle: TextStyle(color: isDark ? Colors.white30 : const Color(0xFF94A3B8), fontSize: 14),
-                            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                            hintText: 'Phone number',
+                            hintStyle: TextStyle(
+                              color: isDark ? Colors.white30 : const Color(0xFF94A3B8),
+                              fontSize: 14,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 14,
+                            ),
                             border: InputBorder.none,
                           ),
                         ),

@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/main_navigation.dart';
 import 'providers/auth_provider.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
@@ -24,7 +25,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   final _otpController = TextEditingController();
 
   Future<void> _handleVerify() async {
-    final otp = _otpController.text.trim();
+    // Remove spaces in case user copy pasted
+    final otp = _otpController.text.replaceAll(' ', '').trim();
     if (otp.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter the verification code')),
@@ -42,7 +44,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     if (authState.error != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(authState.error!)),
+          SnackBar(
+            content: Text(authState.error!),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         );
       }
     } else {
@@ -52,9 +59,18 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
           Navigator.pushReplacementNamed(context, '/update_password');
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Email verified successfully! You can now log in.')),
+            SnackBar(
+              content: const Text('Email verified successfully! Welcome to the system.'),
+              backgroundColor: AppColors.success,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           );
-          Navigator.popUntil(context, (route) => route.isFirst);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+            (route) => false,
+          );
         }
       }
     }

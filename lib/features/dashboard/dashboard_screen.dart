@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/custom_widgets.dart';
+import '../../core/widgets/main_navigation.dart';
 import '../sales/add_sale_screen.dart';
 import '../sales/providers/sales_provider.dart';
 import 'providers/dashboard_provider.dart';
@@ -11,7 +12,8 @@ import '../auth/providers/auth_provider.dart';
 import '../inventory/providers/inventory_provider.dart';
 import '../../core/models/models.dart';
 import '../expenses/expense_screen.dart';
-
+import '../auth/login_screen.dart';
+import '../../core/utils/string_utils.dart';
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -20,6 +22,14 @@ class DashboardScreen extends ConsumerWidget {
     final stats = ref.watch(dashboardStatsProvider);
     final salesAsync = ref.watch(salesStreamProvider);
     final user = ref.watch(authProvider).user;
+
+    String displayName = user?.userMetadata?['business_name']?.toString() ?? '';
+    if (displayName.isEmpty) {
+      displayName = user?.userMetadata?['username']?.toString() ?? '';
+    }
+    if (displayName.isEmpty) {
+      displayName = user?.email?.split('@')[0] ?? 'User';
+    }
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -47,11 +57,11 @@ class DashboardScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(24),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildHeader(context, user?.email?.split('@')[0] ?? 'User', ref),
+                      _buildHeader(context, displayName, ref),
                       const SizedBox(height: 32),
                       _buildMainStats(stats.totalRevenue),
                       const SizedBox(height: 32),
-                      _buildOverviewGrid(context, stats),
+                      _buildOverviewGrid(context, stats, ref),
                       const SizedBox(height: 32),
                       _buildRecentTransactionsHeader(context),
                       const SizedBox(height: 16),
@@ -86,32 +96,63 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context, String name, WidgetRef ref) {
+    final avatarUrl = ref.watch(authProvider).user?.userMetadata?['avatar_url'] as String?;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Good Morning,',
-              style: TextStyle(
-                fontSize: 14, 
-                color: AppColors.textSecondary,
-                letterSpacing: 0.5,
-                fontWeight: FontWeight.w500
+        Expanded(
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: AppColors.primaryStart.withValues(alpha: 0.1),
+                backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                child: avatarUrl == null 
+                  ? Text(
+                      name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                      style: const TextStyle(
+                        color: AppColors.primaryStart,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 22,
+                      ),
+                    )
+                  : null,
+              ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Good Morning,',
+                      style: TextStyle(
+                        fontSize: 14, 
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                        fontWeight: FontWeight.w500
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$name ✨',
+                      style: const TextStyle(
+                        fontSize: 24, 
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '$name ✨',
-              style: const TextStyle(
-                fontSize: 26, 
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.5
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
+        const SizedBox(width: 12),
         Row(
           children: [
             _buildIconButton(context, LucideIcons.bell, onPressed: () {
@@ -136,9 +177,14 @@ class DashboardScreen extends ConsumerWidget {
                       child: const Text('Cancel'),
                     ),
                     ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        ref.read(authProvider.notifier).signOut();
+                      onPressed: () async {
+                        // Capture navigator before async gap
+                        final navigator = Navigator.of(context, rootNavigator: true);
+                        await ref.read(authProvider.notifier).signOut();
+                        navigator.pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (_) => const LoginScreen()),
+                          (route) => false,
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.error,
@@ -238,7 +284,7 @@ class DashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "\$${revenue.toStringAsFixed(2)}",
+                  StringUtils.formatPrice(revenue),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 42,
@@ -270,7 +316,7 @@ class DashboardScreen extends ConsumerWidget {
     ).animate().fadeIn(duration: 800.ms).slideY(begin: 0.1);
   }
 
-  Widget _buildOverviewGrid(BuildContext context, DashboardStats stats) {
+  Widget _buildOverviewGrid(BuildContext context, DashboardStats stats, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -282,7 +328,12 @@ class DashboardScreen extends ConsumerWidget {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
             ),
             TextButton(
-              onPressed: () {},
+              onPressed: () {
+                final isAdmin = ref.read(authProvider).isAdmin;
+                // Analytics is index 2 (non-admin) or 3 (admin)
+                final analyticsIndex = isAdmin ? 3 : 2;
+                ref.read(navigationIndexProvider.notifier).state = analyticsIndex;
+              },
               child: const Text('View All', style: TextStyle(color: AppColors.primaryStart, fontWeight: FontWeight.bold)),
             ),
           ],
@@ -298,7 +349,7 @@ class DashboardScreen extends ConsumerWidget {
           children: [
             AnimatedStatCard(
               title: 'Total Profit', 
-              value: '\$${stats.totalProfit.toStringAsFixed(2)}', 
+              value: StringUtils.formatPrice(stats.totalProfit), 
               icon: LucideIcons.trendingUp, 
               color: AppColors.success,
               trend: '+12.5%',
@@ -312,7 +363,7 @@ class DashboardScreen extends ConsumerWidget {
               },
               child: AnimatedStatCard(
                 title: 'Expenses', 
-                value: '\$${stats.totalExpenses.toStringAsFixed(2)}', 
+                value: StringUtils.formatPrice(stats.totalExpenses), 
                 icon: LucideIcons.creditCard, 
                 color: Colors.orange,
                 trend: '-5.2%',
@@ -326,7 +377,7 @@ class DashboardScreen extends ConsumerWidget {
             ),
             AnimatedStatCard(
               title: 'Net Balance', 
-              value: '\$${(stats.totalProfit - stats.totalExpenses).toStringAsFixed(2)}', 
+              value: StringUtils.formatPrice(stats.totalProfit - stats.totalExpenses), 
               icon: LucideIcons.landmark, 
               color: Colors.indigo,
             ),
@@ -379,7 +430,7 @@ class DashboardScreen extends ConsumerWidget {
         return _buildTransactionItem(
           context,
           productName, 
-          '\$${sale.totalPrice.toStringAsFixed(2)}', 
+          StringUtils.formatPrice(sale.totalPrice), 
           LucideIcons.shoppingCart, 
           Colors.blue,
           index,

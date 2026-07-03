@@ -38,8 +38,8 @@ class MyApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       locale: locale,
       supportedLocales: const [
-        Locale('en'),
-        Locale('so'),
+        Locale('en', ''),
+        Locale('so', ''),
       ],
       localizationsDelegates: const [
         AppLocalizationsDelegate(),
@@ -47,6 +47,14 @@ class MyApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      localeResolutionCallback: (locale, supportedLocales) {
+        for (var supportedLocale in supportedLocales) {
+          if (supportedLocale.languageCode == locale?.languageCode) {
+            return supportedLocale;
+          }
+        }
+        return supportedLocales.first;
+      },
       routes: {
         '/update_password': (_) => const UpdatePasswordScreen(),
       },

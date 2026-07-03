@@ -14,6 +14,7 @@ import '../auth/providers/auth_provider.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:simple_barcode_scanner/simple_barcode_scanner.dart';
 
 
 class AddInventoryScreen extends ConsumerStatefulWidget {
@@ -30,9 +31,9 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
   late TextEditingController _purchasePriceController;
   late TextEditingController _sellingPriceController;
   late TextEditingController _stockController;
+  late TextEditingController _barcodeController;
 
   String? _selectedCategory;
-  String? _selectedUnit = 'Pcs';
   bool _isLoading = false;
   bool _isUploadingImage = false;
   Uint8List? _imageBytes;
@@ -79,8 +80,6 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
 
 
 
-  final List<String> _units = ['Pcs', 'Kg', 'Ltr', 'Box', 'Set'];
-
   @override
   void initState() {
     super.initState();
@@ -89,6 +88,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
     _purchasePriceController = TextEditingController(text: p?.purchasePrice.toString() ?? '');
     _sellingPriceController = TextEditingController(text: p?.sellingPrice.toString() ?? '');
     _stockController = TextEditingController(text: p?.stockQuantity.toString() ?? '');
+    _barcodeController = TextEditingController(text: p?.barcode ?? '');
     _selectedCategory = p?.category;
     _currentImageUrl = p?.imageUrl;
   }
@@ -99,6 +99,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
     _purchasePriceController.dispose();
     _sellingPriceController.dispose();
     _stockController.dispose();
+    _barcodeController.dispose();
     super.dispose();
   }
 
@@ -110,6 +111,26 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
       setState(() {
         _imageBytes = bytes;
         _imageName = pickedFile.name;
+      });
+    }
+  }
+
+  void _scanBarcode() async {
+    String? res = await SimpleBarcodeScanner.scanBarcode(
+      context,
+      barcodeAppBar: const BarcodeAppBar(
+        appBarTitle: 'Scan Barcode',
+        centerTitle: false,
+        enableBackButton: true,
+        backButtonIcon: Icon(Icons.arrow_back),
+      ),
+      isShowFlashIcon: true,
+      delayMillis: 500,
+      cameraFace: CameraFace.back,
+    );
+    if (res != null && res != '-1') {
+      setState(() {
+        _barcodeController.text = res;
       });
     }
   }
@@ -139,11 +160,6 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
       return;
     }
     
-    if (_selectedUnit == null) {
-      _showErrorSnackBar('Please select a unit');
-      return;
-    }
-
     final purchasePrice = double.tryParse(_purchasePriceController.text);
     final sellingPrice = double.tryParse(_sellingPriceController.text);
     final stock = int.tryParse(_stockController.text);
@@ -181,8 +197,8 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
         'purchase_price': purchasePrice,
         'selling_price': sellingPrice,
         'stock_quantity': stock,
-        'unit': _selectedUnit!,
         'user_id': userId,
+        'barcode': _barcodeController.text.trim(),
         if (imageUrl != null) 'image_url': imageUrl,
       };
 
@@ -270,7 +286,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
               ),
               child: IconButton(
                 icon: const Icon(LucideIcons.scanLine, color: AppColors.primaryStart, size: 20),
-                onPressed: () {},
+                onPressed: _scanBarcode,
               ),
             ),
           ),
@@ -337,6 +353,17 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
                             itemLabelBuilder: (key) => AppLocalizations.of(context).translate(key),
                             onChanged: (val) => setState(() => _selectedCategory = val),
                           ),
+                          const SizedBox(height: 16),
+                          _buildTextField(
+                            controller: _barcodeController,
+                            labelText: 'Barcode',
+                            hintText: 'Scan or enter barcode',
+                            icon: LucideIcons.scanLine,
+                            suffixIcon: IconButton(
+                              icon: const Icon(LucideIcons.scanLine, color: AppColors.primaryStart),
+                              onPressed: _scanBarcode,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -387,17 +414,6 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
                               icon: LucideIcons.packageOpen,
                               keyboardType: TextInputType.number,
                               validator: (v) => v!.isEmpty ? 'Required' : null,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildDropdown(
-                              value: _selectedUnit,
-                              labelText: 'Unit Type',
-                              hint: 'Select unit type',
-                              icon: LucideIcons.ruler,
-                              items: _units,
-                              onChanged: (val) => setState(() => _selectedUnit = val),
                             ),
                           ),
                         ],
@@ -570,6 +586,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
     TextInputType? keyboardType,
     int maxLines = 1,
     String? Function(String?)? validator,
+    Widget? suffixIcon,
   }) {
     return TextFormField(
       controller: controller,
@@ -577,7 +594,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
       maxLines: maxLines,
       validator: validator,
       decoration: InputDecoration(
-        labelText: '$labelText *',
+        labelText: '$labelText ${validator != null ? '*' : ''}',
         labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         floatingLabelStyle: const TextStyle(color: AppColors.primaryStart, fontSize: 14, fontWeight: FontWeight.bold),
         floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -586,6 +603,7 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
         prefixText: prefixText,
         prefixStyle: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold, fontSize: 14),
         prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
+        suffixIcon: suffixIcon,
         filled: true,
         fillColor: Colors.transparent,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -618,43 +636,147 @@ class _AddInventoryScreenState extends ConsumerState<AddInventoryScreen> {
     String Function(String)? itemLabelBuilder,
     required Function(String?) onChanged,
   }) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      decoration: InputDecoration(
-        labelText: '$labelText *',
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-        floatingLabelStyle: const TextStyle(color: AppColors.primaryStart, fontSize: 14, fontWeight: FontWeight.bold),
-        floatingLabelBehavior: FloatingLabelBehavior.always,
-        prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
-        filled: true,
-        fillColor: Colors.transparent,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
+    final displayValue = value != null && itemLabelBuilder != null ? itemLabelBuilder(value) : (value ?? hint);
+
+    return InkWell(
+      onTap: () {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (sheetContext) {
+            String searchQuery = '';
+            return StatefulBuilder(
+              builder: (BuildContext context, StateSetter setModalState) {
+                final filteredItems = items.where((item) {
+                  final label = itemLabelBuilder != null ? itemLabelBuilder(item) : item;
+                  return label.toLowerCase().contains(searchQuery.toLowerCase());
+                }).toList();
+
+                return DraggableScrollableSheet(
+                  initialChildSize: 0.75,
+                  minChildSize: 0.5,
+                  maxChildSize: 0.95,
+                  builder: (_, scrollController) {
+                    return Container(
+                      padding: const EdgeInsets.only(top: 16),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade400,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          Text(
+                            AppLocalizations.of(context).translate('category'),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 16),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: TextField(
+                              autofocus: true,
+                              decoration: InputDecoration(
+                                hintText: AppLocalizations.of(context).translate('search'),
+                                prefixIcon: const Icon(LucideIcons.search),
+                                filled: true,
+                                fillColor: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade100,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              onChanged: (val) {
+                                setModalState(() {
+                                  searchQuery = val;
+                                });
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: ListView.builder(
+                              controller: scrollController,
+                              itemCount: filteredItems.length,
+                              itemBuilder: (context, index) {
+                                final item = filteredItems[index];
+                                final label = itemLabelBuilder != null ? itemLabelBuilder(item) : item;
+                                final isSelected = item == value;
+
+                                return ListTile(
+                                  title: Text(
+                                    label,
+                                    style: TextStyle(
+                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                      color: isSelected ? AppColors.primaryStart : null,
+                                    ),
+                                  ),
+                                  trailing: isSelected ? const Icon(LucideIcons.check, color: AppColors.primaryStart) : null,
+                                  onTap: () {
+                                    onChanged(item);
+                                    Navigator.pop(context);
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+          },
+        );
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: '$labelText *',
+          labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          floatingLabelStyle: const TextStyle(color: AppColors.primaryStart, fontSize: 14, fontWeight: FontWeight.bold),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
+          filled: true,
+          fillColor: Colors.transparent,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.primaryStart, width: 1.5),
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.shade300),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primaryStart, width: 1.5),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                displayValue,
+                style: TextStyle(
+                  color: value != null ? Theme.of(context).textTheme.bodyLarge?.color : AppColors.textPlaceholder,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            const Icon(LucideIcons.chevronDown, size: 20, color: AppColors.textSecondary),
+          ],
         ),
       ),
-      icon: const Icon(LucideIcons.chevronDown, size: 20, color: AppColors.textSecondary),
-      hint: Text(hint, style: const TextStyle(color: AppColors.textPlaceholder, fontSize: 14)),
-      isExpanded: true,
-      items: items.map((String item) {
-        return DropdownMenuItem<String>(
-          value: item,
-          child: Text(
-            itemLabelBuilder != null ? itemLabelBuilder(item) : item,
-            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: 14),
-          ),
-        );
-      }).toList(),
-      onChanged: onChanged,
     );
   }
 

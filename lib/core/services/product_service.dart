@@ -62,9 +62,13 @@ class ProductService {
   }
 
   Stream<List<Product>> productsStream() {
+    final user = _client.auth.currentUser;
+    if (user == null) return Stream.value([]);
+
     return _client
         .from('products')
         .stream(primaryKey: ['id'])
+        .eq('user_id', user.id)
         .order('created_at', ascending: false)
         .map((data) => data.map((p) => Product.fromMap(p)).toList());
   }

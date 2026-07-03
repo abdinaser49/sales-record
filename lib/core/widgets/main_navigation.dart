@@ -11,6 +11,9 @@ import '../../features/users/users_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 
+/// Global provider — set this to switch tabs from anywhere in the app
+final navigationIndexProvider = StateProvider<int>((ref) => 0);
+
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
 
@@ -25,6 +28,13 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen>
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProvider).isAdmin;
+
+    // Listen for external tab-switch requests (e.g. "View All" on dashboard)
+    ref.listen(navigationIndexProvider, (prev, next) {
+      if (next != _selectedIndex) {
+        setState(() => _selectedIndex = next);
+      }
+    });
 
     final List<Widget> screens = [
       const DashboardScreen(),

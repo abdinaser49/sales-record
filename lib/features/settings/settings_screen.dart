@@ -12,6 +12,7 @@ import '../inventory/providers/inventory_provider.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../../core/providers/theme_provider.dart';
 import '../../core/providers/language_provider.dart';
+import 'edit_profile_screen.dart';
 import '../../core/providers/currency_provider.dart';
 import '../../core/providers/notification_provider.dart';
 import '../../core/localization/app_localizations.dart';
@@ -23,8 +24,14 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
-    final email = user?.email ?? 'wllsalesrecord49';
-    final username = user?.userMetadata?['username'] ?? email.split('@')[0];
+    final email = user?.email ?? 'user';
+    String username = user?.userMetadata?['business_name']?.toString() ?? '';
+    if (username.isEmpty) {
+      username = user?.userMetadata?['username']?.toString() ?? '';
+    }
+    if (username.isEmpty) {
+      username = email.split('@')[0];
+    }
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -142,6 +149,13 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context, WidgetRef ref, String username) {
+    final user = ref.watch(authProvider).user;
+    final businessName = user?.userMetadata?['business_name'] ?? '';
+    final avatarUrl = user?.userMetadata?['avatar_url'] as String?;
+    final subtitle = businessName.toString().isNotEmpty 
+        ? '$businessName • Store Manager' 
+        : 'Store Manager';
+
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: Column(
@@ -153,7 +167,12 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           GestureDetector(
-            onTap: () => _showEditProfileDialog(context, ref, username),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+              );
+            },
             child: GlassCard(
               padding: const EdgeInsets.all(20),
               child: Row(
@@ -161,22 +180,30 @@ class SettingsScreen extends ConsumerWidget {
                   Container(
                     width: 60,
                     height: 60,
-                    decoration: const BoxDecoration(gradient: AppColors.primaryGradient, shape: BoxShape.circle),
-                    child: Center(
-                      child: Text(
-                        username.isNotEmpty ? username[0].toUpperCase() : 'U',
-                        style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-                      ),
+                    decoration: BoxDecoration(
+                      gradient: avatarUrl == null ? AppColors.primaryGradient : null,
+                      shape: BoxShape.circle,
+                      image: avatarUrl != null 
+                        ? DecorationImage(image: NetworkImage(avatarUrl), fit: BoxFit.cover)
+                        : null,
                     ),
+                    child: avatarUrl == null 
+                      ? Center(
+                          child: Text(
+                            username.isNotEmpty ? username[0].toUpperCase() : 'U',
+                            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                          ),
+                        )
+                      : null,
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(username, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(username, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
                         const SizedBox(height: 4),
-                        const Text('Store Manager', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                        Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
                       ],
                     ),
                   ),
@@ -494,116 +521,6 @@ class SettingsScreen extends ConsumerWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               child: const Text('Clear All', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _showEditProfileDialog(BuildContext context, WidgetRef ref, String currentUsername) {
-    final controller = TextEditingController(text: currentUsername);
-    showDialog(
-      context: context,
-      builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF0C0C0E) : Colors.white,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-            side: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryStart.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(LucideIcons.user, color: AppColors.primaryStart, size: 20),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                'Edit Profile',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 20,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Business / Manager Name',
-                style: TextStyle(color: isDark ? Colors.white60 : AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: controller,
-                style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontSize: 15),
-                decoration: InputDecoration(
-                  hintText: 'Enter name...',
-                  hintStyle: const TextStyle(color: AppColors.textPlaceholder, fontSize: 14),
-                  prefixIcon: Icon(LucideIcons.edit3, size: 20, color: isDark ? Colors.white.withValues(alpha: 0.5) : AppColors.textSecondary),
-                  filled: true,
-                  fillColor: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade200)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200)),
-                  focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16)), borderSide: BorderSide(color: AppColors.primaryStart, width: 1.5)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                ),
-              ),
-            ],
-          ),
-          actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: isDark ? Colors.white60 : AppColors.textSecondary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: () async {
-                final name = controller.text.trim();
-                if (name.isEmpty) return;
-                try {
-                  await ref.read(authProvider.notifier).updateUsername(name);
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Profile updated successfully.')),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: $e')),
-                    );
-                  }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryStart,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
             ),
           ],
         );

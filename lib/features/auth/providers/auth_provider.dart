@@ -64,15 +64,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
         password: password,
         data: data,
       );
-      if (response.user != null) {
+      if (response.session != null) {
         state = state.copyWith(
           user: response.user,
           isAdmin: response.user?.email == adminEmail,
         );
+      } else {
+        state = state.copyWith(clearUser: true);
       }
       state = state.copyWith(isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _handleError(e));
     }
   }
 
@@ -86,7 +88,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = state.copyWith(isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _handleError(e));
     }
   }
 
@@ -96,7 +98,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await SupabaseConfig.client.auth.resetPasswordForEmail(email);
       state = state.copyWith(isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _handleError(e));
     }
   }
 
@@ -108,7 +110,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = state.copyWith(isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _handleError(e));
     }
   }
 
@@ -129,7 +131,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         );
       }
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _handleError(e));
     }
   }
 
@@ -144,9 +146,75 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
       state = state.copyWith(isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _handleError(e));
       rethrow;
     }
+  }
+
+  Future<void> updateProfile({
+    required String firstName,
+    required String lastName,
+    required String businessName,
+    required String phone,
+    required String location,
+    required String businessType,
+    required String notes,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final response = await SupabaseConfig.client.auth.updateUser(
+        UserAttributes(
+          data: {
+            'username': businessName,
+            'first_name': firstName,
+            'last_name': lastName,
+            'business_name': businessName,
+            'phone': phone,
+            'location': location,
+            'business_type': businessType,
+            'notes': notes,
+          },
+        ),
+      );
+      if (response.user != null) {
+        state = state.copyWith(user: response.user);
+      }
+      state = state.copyWith(isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: _handleError(e));
+      rethrow;
+    }
+  }
+
+  String _handleError(dynamic e) {
+    if (e is AuthException) {
+      final message = e.message;
+      if (message.contains('User already registered')) {
+        return 'This email is already registered. Please use a different email or sign in.';
+      }
+      if (message.contains('Invalid login credentials')) {
+        return 'Incorrect email or password. Please check your credentials.';
+      }
+      if (message.contains('Password should be at least')) {
+        return 'Password must be at least 6 characters long.';
+      }
+      if (message.contains('Email not confirmed')) {
+        return 'Email not confirmed. Please check your inbox for the verification code.';
+      }
+      if (message.contains('duplicate key value') || message.contains('already exists')) {
+        if (message.toLowerCase().contains('phone')) {
+          return 'This phone number is already registered. Please use a different number.';
+        } else if (message.toLowerCase().contains('username') || message.toLowerCase().contains('business')) {
+          return 'This username or business name is already taken.';
+        }
+        return 'Some of this information is already registered. Please check and try again.';
+      }
+      if (message.contains('Token has expired or is invalid')) {
+        return 'The verification code has expired or is invalid. Please request a new one.';
+      }
+      return 'Error: $message';
+    }
+    return 'Error: ${e.toString()}';
   }
 
   Future<void> signOut() async {

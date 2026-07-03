@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/main_navigation.dart';
 import 'providers/auth_provider.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
+import 'otp_verification_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -40,14 +42,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (authState.error != null) {
       if (mounted) {
+        final isUnconfirmed = authState.error!.contains('Email not confirmed') ||
+                              authState.error!.contains('check your inbox');
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(authState.error!),
-            backgroundColor: AppColors.error,
+            backgroundColor: isUnconfirmed ? AppColors.primaryStart : AppColors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         );
+
+        if (isUnconfirmed) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(email: email),
+            ),
+          );
+        }
       }
     } else if (authState.user != null) {
       if (mounted) {
@@ -62,179 +76,276 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: isDark ? const Color(0xFF0F111A) : Colors.white,
       body: Stack(
         children: [
-          // Ambient blobs
+          // Background Blobs (Premium Look)
           Positioned(
-            top: -120,
-            right: -80,
+            top: -100,
+            right: -50,
             child: Container(
-              width: 320,
-              height: 320,
+              width: 300,
+              height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primaryStart.withValues(alpha: 0.12),
+                color: const Color(0xFF6366F1).withValues(alpha: 0.08),
               ),
             ),
           ),
           Positioned(
-            bottom: -80,
-            left: -60,
+            bottom: 60,
+            left: -80,
             child: Container(
-              width: 240,
-              height: 240,
+              width: 250,
+              height: 250,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primaryEnd.withValues(alpha: 0.1),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 200,
-            left: -40,
-            child: Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.success.withValues(alpha: 0.07),
+                color: const Color(0xFF6366F1).withValues(alpha: 0.05),
               ),
             ),
           ),
 
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 32),
               physics: const BouncingScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 60),
+                  const SizedBox(height: 40),
 
-                  // Logo
+                  // Premium Logo
                   Center(
                     child: Container(
-                      padding: const EdgeInsets.all(22),
+                      width: 100,
+                      height: 100,
                       decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(28),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF818CF8), Color(0xFF8B5CF6)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryStart.withValues(alpha: 0.35),
-                            blurRadius: 28,
-                            offset: const Offset(0, 14),
+                            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                            blurRadius: 30,
+                            offset: const Offset(0, 15),
                           ),
                         ],
                       ),
-                      child: const Icon(LucideIcons.shoppingBag, color: Colors.white, size: 38),
-                    ).animate().scale(duration: 700.ms, curve: Curves.easeOutBack),
+                      child: const Center(
+                        child: Icon(
+                          LucideIcons.shoppingBag,
+                          color: Colors.white,
+                          size: 40,
+                        ),
+                      ),
+                    ).animate().scale(duration: 800.ms, curve: Curves.easeOutBack),
                   ),
-                  const SizedBox(height: 36),
+                  
+                  const SizedBox(height: 32),
 
-                  // Title
+                  // Welcome Text
                   Center(
-                    child: Text(
-                      'Welcome Back!',
-                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -1, color: Theme.of(context).textTheme.bodyLarge?.color),
-                    ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Welcome Back!',
+                          style: GoogleFonts.inter(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : const Color(0xFF1E293B),
+                            letterSpacing: -1,
+                          ),
+                        ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Sign in to your business dashboard',
+                          style: GoogleFonts.inter(
+                            fontSize: 16,
+                            color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ).animate().fadeIn(delay: 300.ms),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: const Text(
-                      'Sign in to your business dashboard',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w500),
-                    ).animate().fadeIn(delay: 300.ms),
-                  ),
-                  const SizedBox(height: 48),
 
-                  // Email
-                  _buildLabel('Email').animate().fadeIn(delay: 400.ms),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 54),
+
+                  // Email Input
+                  _buildLabel('Email', isDark),
+                  const SizedBox(height: 12),
                   _buildField(
                     controller: _emailController,
-                    hint: 'your@email.com',
+                    hint: 'baari7@gmail.com',
                     icon: LucideIcons.mail,
-                  ).animate().fadeIn(delay: 450.ms).slideY(begin: 0.1),
-                  const SizedBox(height: 20),
+                    isDark: isDark,
+                  ).animate().fadeIn(delay: 400.ms).slideX(begin: 0.05),
 
-                  // Password
-                  _buildLabel('Password').animate().fadeIn(delay: 500.ms),
-                  const SizedBox(height: 8),
-                  _buildPasswordField().animate().fadeIn(delay: 550.ms).slideY(begin: 0.1),
+                  const SizedBox(height: 24),
 
-                  // Forgot password
+                  // Password Input
+                  _buildLabel('Password', isDark),
+                  const SizedBox(height: 12),
+                  _buildPasswordField(isDark).animate().fadeIn(delay: 500.ms).slideX(begin: 0.05),
+
+                  // Forgot Password
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                        context, 
+                        MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())
                       ),
-                      child: const Text(
+                      child: Text(
                         'Forgot password?',
-                        style: TextStyle(color: AppColors.primaryStart, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF6366F1),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ).animate().fadeIn(delay: 600.ms),
+                  ),
+
                   const SizedBox(height: 24),
 
-                  // Login button
-                  _buildLoginButton(authState.isLoading).animate().fadeIn(delay: 650.ms).slideY(begin: 0.1),
-                  const SizedBox(height: 28),
+                  // Sign In Button
+                  _buildLoginButton(authState.isLoading).animate().fadeIn(delay: 600.ms),
+
+                  const SizedBox(height: 32),
 
                   // Divider
                   Row(
                     children: [
-                      Expanded(child: Divider(color: Colors.grey.withValues(alpha: 0.2))),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text('OR', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Expanded(child: Divider(color: Colors.black12)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'OR',
+                          style: GoogleFonts.inter(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
-                      Expanded(child: Divider(color: Colors.grey.withValues(alpha: 0.2))),
+                      const Expanded(child: Divider(color: Colors.black12)),
                     ],
-                  ).animate().fadeIn(delay: 700.ms),
-                  const SizedBox(height: 20),
+                  ),
 
-                  // Google button
-                  OutlinedButton.icon(
+                  const SizedBox(height: 24),
+
+                  // Social Logins
+                  OutlinedButton(
                     onPressed: () {},
-                    icon: const Icon(LucideIcons.chrome, size: 20),
-                    label: Text('Continue with Google', style: TextStyle(fontWeight: FontWeight.w600, color: Theme.of(context).textTheme.bodyLarge?.color)),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 56),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                      side: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.withValues(alpha: 0.25)),
+                      minimumSize: const Size(double.infinity, 64),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      side: BorderSide(color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
+                      backgroundColor: isDark ? const Color(0xFF1E293B).withValues(alpha: 0.3) : const Color(0xFFF8FAFC),
                     ),
-                  ).animate().fadeIn(delay: 750.ms),
-                  const SizedBox(height: 36),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(LucideIcons.chrome, size: 20, color: Color(0xFF6366F1)),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Continue with Google',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : const Color(0xFF1E293B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
-                  // Sign up link
+                  const SizedBox(height: 48),
+
+                  // Footer
                   Center(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text("Don't have an account?", style: TextStyle(color: AppColors.textSecondary)),
+                        Text(
+                          "Don't have an account?",
+                          style: GoogleFonts.inter(color: const Color(0xFF64748B)),
+                        ),
                         TextButton(
-                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                          child: const Text('Sign up', style: TextStyle(color: AppColors.primaryStart, fontWeight: FontWeight.bold)),
+                          onPressed: () => Navigator.push(
+                            context, 
+                            MaterialPageRoute(builder: (_) => const RegisterScreen())
+                          ),
+                          child: Text(
+                            'Sign up',
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF6366F1),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ).animate().fadeIn(delay: 800.ms),
-                  const SizedBox(height: 20),
+                  ),
+                  const SizedBox(height: 100), // Space for error banner
                 ],
               ),
             ),
           ),
+
+          // Error Banner at the bottom
+          if (authState.error != null)
+            Positioned(
+              bottom: 24,
+              left: 24,
+              right: 24,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF87171), // Salmon red
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        authState.error!,
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ).animate().slideY(begin: 1, duration: 500.ms, curve: Curves.easeOutCirc),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildLabel(String text) {
-    return Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : AppColors.textPrimary));
+  Widget _buildLabel(String text, bool isDark) {
+    return Text(
+      text,
+      style: GoogleFonts.inter(
+        fontSize: 14,
+        fontWeight: FontWeight.bold,
+        color: isDark ? Colors.white70 : const Color(0xFF1E293B),
+      ),
+    );
   }
 
   Widget _buildField({
@@ -243,41 +354,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     required IconData icon,
     bool obscure = false,
     Widget? suffix,
+    required bool isDark,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: AppColors.softShadow,
-        border: Border.all(color: isDark ? Colors.white10 : Colors.transparent),
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+        ),
       ),
       child: TextField(
         controller: controller,
         obscureText: obscure,
-        style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+        style: GoogleFonts.inter(color: isDark ? Colors.white : Colors.black),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: AppColors.textPlaceholder, fontSize: 14),
-          prefixIcon: Icon(icon, size: 20, color: AppColors.textSecondary),
+          hintStyle: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 15),
+          prefixIcon: Icon(icon, size: 20, color: const Color(0xFF94A3B8)),
           suffixIcon: suffix,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-          filled: true,
-          fillColor: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         ),
       ),
     );
   }
 
-  Widget _buildPasswordField() {
+  Widget _buildPasswordField(bool isDark) {
     return _buildField(
       controller: _passwordController,
       hint: 'Enter your password',
       icon: LucideIcons.lock,
       obscure: _obscurePassword,
+      isDark: isDark,
       suffix: IconButton(
-        icon: Icon(_obscurePassword ? LucideIcons.eye : LucideIcons.eyeOff, size: 20, color: AppColors.textSecondary),
+        icon: Icon(
+          _obscurePassword ? LucideIcons.eye : LucideIcons.eyeOff,
+          size: 20,
+          color: const Color(0xFF94A3B8),
+        ),
         onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
       ),
     );
@@ -287,31 +402,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return GestureDetector(
       onTap: loading ? null : _handleLogin,
       child: Container(
-        height: 58,
+        height: 64,
         decoration: BoxDecoration(
-          gradient: loading ? null : AppColors.primaryGradient,
-          color: loading ? Colors.grey.shade200 : null,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: loading
-              ? null
-              : [
-                  BoxShadow(
-                    color: AppColors.primaryStart.withValues(alpha: 0.35),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
+          gradient: const LinearGradient(
+            colors: [Color(0xFF818CF8), Color(0xFF8B5CF6)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
         alignment: Alignment.center,
         child: loading
             ? const SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryStart),
+                height: 24,
+                width: 24,
+                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               )
-            : const Text(
+            : Text(
                 'Sign In',
-                style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 0.3),
+                style: GoogleFonts.inter(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
       ),
     );

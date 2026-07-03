@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/custom_widgets.dart';
 import '../sales/providers/sales_provider.dart';
+import '../../core/utils/string_utils.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
@@ -86,9 +87,9 @@ class AnalyticsScreen extends ConsumerWidget {
           // KPI Row
           Row(
             children: [
-              Expanded(child: _kpiCard('Revenue', '\$${totalRevenue.toStringAsFixed(0)}', LucideIcons.dollarSign, AppColors.primaryStart, 0)),
+              Expanded(child: _kpiCard('Revenue', StringUtils.formatFullPrice(totalRevenue), LucideIcons.dollarSign, AppColors.primaryStart, 0)),
               const SizedBox(width: 14),
-              Expanded(child: _kpiCard('Profit', '\$${totalProfit.toStringAsFixed(0)}', LucideIcons.trendingUp, AppColors.success, 1)),
+              Expanded(child: _kpiCard('Profit', StringUtils.formatFullPrice(totalProfit), LucideIcons.trendingUp, AppColors.success, 1)),
               const SizedBox(width: 14),
               Expanded(child: _kpiCard('Margin', '${margin.toStringAsFixed(1)}%', LucideIcons.percent, AppColors.warning, 2)),
             ],
@@ -105,9 +106,9 @@ class AnalyticsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(24),
             child: Row(
               children: [
-                Expanded(child: _revenueItem('Gross', '\$${totalRevenue.toStringAsFixed(2)}', AppColors.primaryStart)),
+                Expanded(child: _revenueItem('Gross', StringUtils.formatFullPrice(totalRevenue), AppColors.primaryStart)),
                 Container(height: 40, width: 1, color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.withValues(alpha: 0.2)),
-                Expanded(child: _revenueItem('Net', '\$${totalProfit.toStringAsFixed(2)}', AppColors.success)),
+                Expanded(child: _revenueItem('Net', StringUtils.formatFullPrice(totalProfit), AppColors.success)),
                 Container(height: 40, width: 1, color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.grey.withValues(alpha: 0.2)),
                 Expanded(child: _revenueItem('Orders', sales.length.toString(), AppColors.info)),
               ],

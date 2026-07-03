@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.3+6
 
 environment:
   sdk: ^3.11.0
@@ -55,6 +55,10 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.5.2
 
+  flutter_native_splash: ^2.4.7
+  simple_barcode_scanner: ^0.6.0
+  dropdown_search: ^7.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -63,6 +67,7 @@ dev_dependencies:
   riverpod_generator: ^2.4.0
   hive_generator: ^2.0.1
   riverpod_annotation: ^2.6.1
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -77,6 +82,7 @@ flutter:
 
   assets:
     - assets/logo.png
+    - assets/images/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -103,3 +109,16 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/logo.png"
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#ffffff"
+  image: "assets/logo.png"
+  android_12:
+    image: "assets/logo.png"
+    icon_background_color: "#ffffff"

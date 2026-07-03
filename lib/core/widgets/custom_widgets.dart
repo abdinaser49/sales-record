@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_colors.dart';
 
@@ -25,25 +26,32 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(28);
     
+    // BackdropFilter is very expensive on Web and causes "Aw, Snap!" crashes.
+    // We use a simpler semi-transparent background on web.
+    final container = Container(
+      padding: padding ?? const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: (color ?? Theme.of(context).colorScheme.surface).withValues(alpha: kIsWeb ? 0.95 : opacity),
+        borderRadius: effectiveBorderRadius,
+        border: border ?? Border.all(
+          color: (isDark ? Colors.white10 : Colors.white24),
+          width: 1.5,
+        ),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: child,
+    );
+
+    if (kIsWeb) return container;
+
     return ClipRRect(
       borderRadius: effectiveBorderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: (color ?? Theme.of(context).colorScheme.surface).withValues(alpha: opacity),
-            borderRadius: effectiveBorderRadius,
-            border: border ?? Border.all(
-              color: (Theme.of(context).brightness == Brightness.dark ? Colors.white10 : Colors.white24),
-              width: 1.5,
-            ),
-            boxShadow: AppColors.softShadow,
-          ),
-          child: child,
-        ),
+        child: container,
       ),
     );
   }

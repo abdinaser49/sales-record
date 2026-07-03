@@ -8,7 +8,8 @@ class Product {
   final String userId;
   final DateTime createdAt;
   final String? imageUrl;
-  final String unit;
+
+  final String? barcode;
 
   Product({
     required this.id,
@@ -20,7 +21,7 @@ class Product {
     required this.userId,
     required this.createdAt,
     this.imageUrl,
-    required this.unit,
+    this.barcode,
   });
 
   factory Product.fromMap(Map<String, dynamic> map) {
@@ -34,7 +35,7 @@ class Product {
       userId: map['user_id'],
       createdAt: DateTime.parse(map['created_at']).toLocal(),
       imageUrl: map['image_url'],
-      unit: map['unit'] ?? 'Pcs',
+      barcode: map['barcode'],
     );
   }
 
@@ -46,8 +47,8 @@ class Product {
       'selling_price': sellingPrice,
       'stock_quantity': stockQuantity,
       'user_id': userId,
-      'unit': unit,
       if (imageUrl != null) 'image_url': imageUrl,
+      if (barcode != null) 'barcode': barcode,
     };
   }
 }
